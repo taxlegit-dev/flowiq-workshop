@@ -4,7 +4,7 @@
 import { Ic, tip } from "../ui";
 import { METHOD, fmtDate, periodOptions, short, tone } from "@/lib/fin";
 
-export const C = { rev: "#0F6B5B", cost: "#8FB8AC", opex: "#C9A227", fin: "#7C6FB0", dep: "#B9B2A3", cash: "#3B5FC0", od: "#D6402B", good: "#11804F", bad: "#D6402B", neu: "#5C6863", stock: "#A57A00" };
+export const C = { rev: "#2563EB", cost: "#A9C0F5", opex: "#E0A21A", fin: "#7C6FB0", dep: "#A8B1C2", cash: "#0E8F8E", od: "#D6402B", good: "#11804F", bad: "#D6402B", neu: "#5B6478", stock: "#A57A00" };
 export const pctf = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 export const daysf = (v) => (v == null || !Number.isFinite(v) ? "—" : `${Math.round(v)} days`);
 

@@ -5,7 +5,7 @@ import { AREAS, UC, inr, scorecard, seedFull, sevLabel, topOpen, LB } from "@/li
 import { Row } from "./Hub";
 import { AREA_ICON, Ic, days, hueOfArea, tip } from "./ui";
 
-const AGE_C = { "Not due": "#7FB8A6", "1-30": "#E0B84A", "31-60": "#E38B3C", "61-90": "#DA6A3A", "91-180": "#C94A33", "180+": "#9E2F22" };
+const AGE_C = { "Not due": "#7EA2F0", "1-30": "#E0B84A", "31-60": "#E38B3C", "61-90": "#DA6A3A", "91-180": "#C94A33", "180+": "#9E2F22" };
 const SEV = [["critical", "Critical", "#D6402B"], ["high", "High", "#D9731A"], ["medium", "Medium", "#A57A00"], ["low", "Low", "#3561C9"]];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const short = (v) => (v >= 1e7 ? `${(v / 1e7).toFixed(1)} Cr` : v >= 1e5 ? `${Math.round(v / 1e5)} L` : v ? `${Math.round(v / 1e3)}k` : "0");
@@ -20,7 +20,7 @@ function Pulse({ mode }) {
   }, []);
   const m = (seedFull.monthly || []).slice(-12);
   const ka = mode === "sales" ? "sales" : "purchases", kb = mode === "sales" ? "receipts" : "payments";
-  const cB = mode === "sales" ? "#C9A227" : "#3B5FC0";
+  const cB = mode === "sales" ? "#E0A21A" : "#0E8F8E";
   const H = 250, L = 52, R = 8, T = 12, B = 26;
   const mx = Math.max(1, ...m.flatMap((x) => [Number(x[ka]) || 0, Number(x[kb]) || 0]));
   const step = Math.pow(10, Math.floor(Math.log10(mx))), top = Math.ceil(mx / step) * step;
@@ -33,14 +33,14 @@ function Pulse({ mode }) {
       {W > 0 && m.length > 0 && (
         <svg width={W} height={H} role="img" aria-label={mode === "sales" ? "Sales and receipts by month" : "Purchases and payments by month"}>
           {[0, 1, 2, 3, 4].map((k) => { const v = (top * k) / 4; return <g key={k}><line className="gl" x1={L} x2={W - R} y1={y(v)} y2={y(v)} /><text x={L - 8} y={y(v) + 4} textAnchor="end">{short(v)}</text></g>; })}
-          {m.map((r, i) => <rect key={"b" + i} x={x(i) - cw / 2} y={y(r[ka])} width={cw} height={Math.max(0, H - B - y(r[ka]))} rx="5" fill="#0F6B5B" opacity=".9" />)}
+          {m.map((r, i) => <rect key={"b" + i} x={x(i) - cw / 2} y={y(r[ka])} width={cw} height={Math.max(0, H - B - y(r[ka]))} rx="5" fill="#2563EB" opacity=".9" />)}
           <path d={d} fill="none" stroke={cB} strokeWidth="2.5" strokeLinejoin="round" />
           {m.map((r, i) => <circle key={"c" + i} cx={x(i)} cy={y(r[kb])} r="3.6" fill="#fff" stroke={cB} strokeWidth="2" />)}
           {m.map((r, i) => (W > 520 || i % 2 === 0 || i === n - 1) && <text key={"t" + i} x={x(i)} y={H - 7} textAnchor="middle">{lab(r.m)}</text>)}
           {m.map((r, i) => {
             const gap = (Number(r[ka]) || 0) - (Number(r[kb]) || 0);
             return <rect key={"h" + i} className="hit" x={L + bw * i} y={T} width={bw} height={H - T - B}
-              data-tip={tip(`${lab(r.m)} ${String(r.m).slice(0, 4)}`, [[mode === "sales" ? LB("sales", "Sales billed") : LB("purchases", "Purchases"), inr(r[ka], true), "#0F6B5B"], [mode === "sales" ? "Collected" : "Paid", inr(r[kb], true), cB],
+              data-tip={tip(`${lab(r.m)} ${String(r.m).slice(0, 4)}`, [[mode === "sales" ? LB("sales", "Sales billed") : LB("purchases", "Purchases"), inr(r[ka], true), "#2563EB"], [mode === "sales" ? "Collected" : "Paid", inr(r[kb], true), cB],
                 [gap >= 0 ? (mode === "sales" ? "Billed, not collected" : "Bought, not paid") : (mode === "sales" ? "Collected beyond billing" : "Paid beyond purchases"), inr(Math.abs(gap), true)]])} />;
           })}
         </svg>
@@ -82,7 +82,7 @@ export default function Board({ state, now, base, proj, onOpen, onEdit, onUndo, 
           <div className="th"><div><h3>Cash pulse</h3><p>{mode === "sales" ? "Billed vs collected" : "Bought vs paid"} each month, from Tally</p></div>
             <div className="fx-seg sm"><button aria-pressed={mode === "sales"} onClick={() => setMode("sales")}>{LB("sales", "Sales")}</button><button aria-pressed={mode === "buy"} onClick={() => setMode("buy")}>{LB("purchases", "Purchases")}</button></div></div>
           <Pulse mode={mode} />
-          <div className="fx-lg"><span><i style={{ background: "#0F6B5B" }} />{mode === "sales" ? LB("sales", "Sales billed") : LB("purchases", "Purchases")}</span><span><i className="ln" style={{ background: mode === "sales" ? "#C9A227" : "#3B5FC0" }} />{mode === "sales" ? "Collected" : "Paid"}</span></div>
+          <div className="fx-lg"><span><i style={{ background: "#2563EB" }} />{mode === "sales" ? LB("sales", "Sales billed") : LB("purchases", "Purchases")}</span><span><i className="ln" style={{ background: mode === "sales" ? "#E0A21A" : "#0E8F8E" }} />{mode === "sales" ? "Collected" : "Paid"}</span></div>
         </section>
 
         <section className="fx-tile s5">
@@ -111,8 +111,8 @@ export default function Board({ state, now, base, proj, onOpen, onEdit, onUndo, 
           <div className="fx-appr">
             <div className="fx-ring">
               <svg viewBox="0 0 110 110" width="128" height="128" role="img" aria-label={`${pct.toFixed(0)}% approved`}>
-                <circle cx="55" cy="55" r={r} fill="none" stroke="#EEF1EC" strokeWidth="10" />
-                {pct > 0.5 && <circle cx="55" cy="55" r={r} fill="none" stroke="#0F6B5B" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 55 55)" className="arc" />}
+                <circle cx="55" cy="55" r={r} fill="none" stroke="#EEF2F8" strokeWidth="10" />
+                {pct > 0.5 && <circle cx="55" cy="55" r={r} fill="none" stroke="#2563EB" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 55 55)" className="arc" />}
               </svg>
               <div><b className="num">{K.done}<small>/{K.total}</small></b><span>approved</span></div>
             </div>

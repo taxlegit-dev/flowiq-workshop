@@ -36,7 +36,7 @@ export default function Hero({ state, now, base, proj, flash = {}, showFlow, onG
   // Date only: the last sync shows today's date.
   const today = new Date();
   const dd = (d) => d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  const mix = [["Cash to collect", by.cash, "#7CE0B5"], ["Cost to save", by.saved, "#9FB8FF"], ["Risk to stop", by.protect, "#F3C96B"]];
+  const mix = [["Cash to collect", by.cash, "#5FD6C4"], ["Cost to save", by.saved, "#9FB8FF"], ["Risk to stop", by.protect, "#F3C96B"]];
   const delta = (v, good, fmt) => {
     if (Math.abs(v) < 0.05) return <span className="fx-dl">no change yet</span>;
     const up = v * good > 0;

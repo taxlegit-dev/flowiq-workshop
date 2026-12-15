@@ -102,7 +102,7 @@ function Profit({ M, go }) {
 
 function Expense({ M }) {
   const P = M.pl, ms = M.months, full = ms.filter((m) => m.full);
-  const comp = [{ k: "Purchases", v: P.purchases, color: C.cost }, { k: "Direct expenses", v: P.directExp, color: "#6FA597" }, { k: "Stock movement", v: P.openingStock - P.closingStock, color: C.stock },
+  const comp = [{ k: "Purchases", v: P.purchases, color: C.cost }, { k: "Direct expenses", v: P.directExp, color: "#7EA2F0" }, { k: "Stock movement", v: P.openingStock - P.closingStock, color: C.stock },
     { k: "Operating expenses", v: P.opex, color: C.opex }, { k: "Depreciation", v: P.depreciation, color: C.dep }, { k: "Finance costs", v: P.finance, color: C.fin }].filter((x) => x.v);
   const emp = M.heads.operating.concat(M.heads.direct).filter((h) => /salar|wage|pf|esi|bonus|staff|gratuity|labour/i.test(h.head));
   const empT = emp.reduce((s, h) => s + h.amount, 0);
@@ -128,7 +128,7 @@ function Expense({ M }) {
         <HRows rows={M.heads.operating.map((h) => ({ k: h.head, v: h.amount, color: C.opex, tt: [["Of revenue", pctf((h.amount / P.revenue) * 100)]] }))} total={P.opex} />
       </Card>
       <Card icon="list" title="Largest direct cost heads" sub="Direct expenses">
-        {M.heads.direct.length ? <HRows rows={M.heads.direct.map((h) => ({ k: h.head, v: h.amount, color: "#6FA597" }))} total={P.directExp} /> : <Empty text="No direct expense heads in the books for this period." />}
+        {M.heads.direct.length ? <HRows rows={M.heads.direct.map((h) => ({ k: h.head, v: h.amount, color: "#7EA2F0" }))} total={P.directExp} /> : <Empty text="No direct expense heads in the books for this period." />}
       </Card>
     </div>
     <div className="fx-g3">
