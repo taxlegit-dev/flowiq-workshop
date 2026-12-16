@@ -12,7 +12,7 @@ import { Big, Ic, Mono, areaLabel, areaOf, hueOfArea, tip } from "./ui";
 const valOf = (f, inputs) => { const i = impactOf(f, inputs); return i.cash + i.saved + i.protect; };
 const ST = { Open: ["Not yet approved", "info"], Approved: ["Approved", "closed"] };
 
-export default function Impact({ state, now, base, proj, list, co, downloads, emails, onOpen, say, metric0 }) {
+export default function Impact({ books, state, now, base, proj, list, co, downloads, emails, onOpen, say, metric0 }) {
   const [period, setPeriod] = useState("all");
   const [fm, setFm] = useState(metric0 || "");   // outcome filter
   const [fu, setFu] = useState("");              // use case filter
@@ -24,7 +24,7 @@ export default function Impact({ state, now, base, proj, list, co, downloads, em
   const [showAll, setShowAll] = useState(false);
   const B = useMemo(() => BIZ(state, list, period), [state, list, period]);
   const T = B.tot, company = seedMeta.company;
-  const args = () => ({ F: FIN(co, state, now, base), Bz: B, company, co });
+  const args = () => ({ F: FIN(co, state, now, base, books), Bz: B, company, co });
   const impactFile = downloads.find((d) => d.period === "impact");
   const done = list.filter((f) => !!state.approved[f.id] && (!B.from || new Date(state.approved[f.id]) >= B.from));
   const topActs = done.map((f) => ({ f, v: valOf(f, state.inputs) })).sort((a, b) => b.v - a.v).slice(0, 6);

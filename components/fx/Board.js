@@ -10,7 +10,7 @@ import { AREA_ICON, Big, Ic, days, hueOfArea, tip } from "./ui";
 import { Bar, BarsCombo, Bridge, CashChart, EbitdaChart, Kpi, rs } from "./CfoCharts";
 
 const SEV = [["critical", "Critical", "#D6402B"], ["high", "High", "#D9731A"], ["medium", "Medium", "#A57A00"], ["low", "Low", "#3561C9"]];
-const bcol = (b) => (/not due/i.test(b) ? "var(--ok)" : /^1-30/.test(b) ? "#C9A227" : /^31-60/.test(b) ? "var(--high)" : "var(--crit)");
+const bcol = (b) => (/not due/i.test(b) ? "var(--ok)" : /^1-30/.test(b) ? "#E0A21A" : /^31-60/.test(b) ? "var(--high)" : "var(--crit)");
 
 // Export button shared by Financial Overview, Business Impact and Reports.
 export function ExportBtn({ kind, fmt, args, onDone, className = "fx-btn sm", children }) {
@@ -25,9 +25,9 @@ export function ExportBtn({ kind, fmt, args, onDone, className = "fx-btn sm", ch
   );
 }
 
-export default function Board({ co, state, list, now, base, proj, onOpen, onEdit, onUndo, onPickArea, onPickUc, onSeeAll, onBiz, say }) {
+export default function Board({ books, checks, co, state, list, now, base, proj, onOpen, onEdit, onUndo, onPickArea, onPickUc, onSeeAll, onBiz, say }) {
   const K0 = now.kpi, B = base.kpi, P0 = proj.kpi;
-  const F = useMemo(() => FIN(co, state, now, base), [co, state, now, base]);
+  const F = useMemo(() => FIN(co, state, now, base, books), [co, state, now, base, books]);
   const Bz = useMemo(() => BIZ(state, list), [state, list]);
   const SG = useMemo(() => signals(F, Bz), [F, Bz]);
   const [dk, setDk] = useState(null);       // metric detail drawer
@@ -36,14 +36,14 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
   const openK = (k) => { if (/^biz:/.test(k)) return onBiz?.(k.slice(4)); setDk(k); };
   const hl = SG.filter((s) => s.lvl !== "good").slice(0, 2);
   const verdict = [K.revenue.avail ? <>Revenue of <b>{inr(K.revenue.value)}</b> in {F.days} days, running at <b>{inr(K.run_rate.value)}</b> a year</> : null,
-    K.gross_margin.avail ? <>a <b>{p1(K.gross_margin.value)}</b> gross margin on a purchase basis</> : null,
+    K.gross_margin.avail ? <>a <b>{p1(K.gross_margin.value)}</b> gross margin</> : null,
     K.ebitda.avail ? <>EBITDA of <b>{inr(K.ebitda.value)}</b>{K.pbt.avail && K.pbt.value < 0 ? <> and a <b>pre-tax loss of {inr(-K.pbt.value)}</b></> : K.pbt.avail ? <> and <b>{inr(K.pbt.value)}</b> before tax</> : null}</> : null,
     K.cash_cover.avail ? <>cash covers <b>{K.cash_cover.value.toFixed(1)} months</b> of payments</> : null].filter(Boolean);
   const ro = (key, sub, flash) => { const k = K[key]; return (
     <button key={key} className={`fx-r cf-r ${flash ? "flash" : ""}`} onClick={() => openK(key)}><span className="l">{k.label}</span><span className="v num">{k.avail ? fmtK(k.fmt, k.value) : "Not available"}</span><span className="p">{k.avail ? sub : k.why}</span></button>); };
   const fy = F.from ? `${fmtDate(F.from)} – ${fmtDate(F.asOn)}` : fmtDate(F.asOn);
   // working capital composition (what is listed; the remainder is shown as its own line, never hidden)
-  const P = F.P, comp = [["Cash and bank", K.cash.value, 1], ["Receivables", K.receivables.value, 1], ["Advances to suppliers", num(P.advances_to_vendors), 1], ["Payables", num(P.payables), -1]].filter((x) => x[1]);
+  const P = F.P, comp = [["Cash and bank", K.cash.value, 1], ["Receivables", K.receivables.value, 1], ["Advances to suppliers", num(P.advances_to_vendors), 1], ["Stock", num(P.stock), 1], ["Payables", num(P.payables), -1], ["Bank overdraft", num(P.overdraft), -1]].filter((x) => x[1]);
   const listed = comp.reduce((t, x) => t + x[1] * x[2], 0), other = K.wc.avail ? K.wc.value - listed : null, cmx = Math.max(1, ...comp.map((x) => Math.abs(x[1])), Math.abs(other || 0));
   const ageMx = Math.max(1, F.sums.tot), topMx = Math.max(1, ...F.top.map((t) => t.overdue));
 
@@ -64,6 +64,7 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
   if (!seedFull.position && !M.length) return <div className="fx-empty"><b>No financial position yet</b><span>It appears after the next processing run.</span></div>;
   return (
     <div className="fx-board cf">
+      {!checks && <>
       <section className="fx-hero cf-hero" aria-label="Financial position">
         <div className="cf-hl">
           <div className="fx-hx-k"><span className="fx-live"><i />From Tally</span><span>{fy}</span><span>{F.days || "?"} days</span></div>
@@ -90,7 +91,7 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
 
       {F.LG && <>
         <div className="cf-2">
-          <section className="fx-tile"><div className="cf-h"><h3>From revenue to profit</h3><span className="sub">Year to date, from the Tally ledgers · before stock adjustment and tax</span></div><Bridge F={F} /></section>
+          <section className="fx-tile"><div className="cf-h"><h3>From revenue to profit</h3><span className="sub">Year to date, from the Tally ledgers · {F.words.note}</span></div><Bridge F={F} /></section>
           <section className="fx-tile cf-stack"><h3>Profitability and funding</h3>
             <Kpi k={K.ebitda_margin} onOpen={openK} extra={K.opex_ratio.avail ? p1(K.opex_ratio.value) + " of revenue spent on overheads" : ""} />
             <Kpi k={K.interest_cover} onOpen={openK} extra={K.interest.avail ? inr(K.interest.value) + " interest" : ""} />
@@ -113,8 +114,8 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
           <BarsCombo M={M} /><div className="cf-leg"><span><i style={{ background: "var(--cf-bill)" }} />{LB("sales", "Billing")}</span><span><i style={{ background: "var(--cf-buy)" }} />{LB("purchases", "Purchases")}</span><span><i className="ln" style={{ background: "var(--cf-line)" }} />{LB("purchases", "Purchases")} ÷ {LB("sales", "billing").toLowerCase()} (right)</span></div></section>
         <section className="fx-tile cf-stack"><h3>Revenue and margin</h3>
           <Kpi k={K.revenue} onOpen={openK} extra={K.run_rate.avail ? inr(K.run_rate.value) + " a year at this pace" : ""} />
-          <Kpi k={K.gross_profit} onOpen={openK} extra={K.direct.avail ? inr(K.direct.value) + " purchases and direct costs" : ""} />
-          <Kpi k={K.gross_margin} onOpen={openK} extra="before stock movement" />
+          <Kpi k={K.gross_profit} onOpen={openK} extra={K.direct.avail ? inr(K.direct.value) + " " + F.words.cost.toLowerCase() : ""} />
+          <Kpi k={K.gross_margin} onOpen={openK} extra={F.words.note} />
           <Kpi k={K.credit_note_ratio} onOpen={openK} extra={inr(F.sums.cn) + " of credit notes"} />
         </section>
       </div>
@@ -141,9 +142,10 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
             <div className="cf-age" role="img" aria-label="Receivables by age">{F.B.filter((b) => b.amount > 0).map((b) => <i key={b.bucket} style={{ width: `${((b.amount / ageMx) * 100).toFixed(2)}%`, background: bcol(b.bucket) }} data-tip={tip(b.bucket === "Not due" ? "Not yet due" : b.bucket + " days overdue", [["Amount", rs(b.amount), bcol(b.bucket)], ["At the start", rs(base.ageing.find((x) => x.bucket === b.bucket)?.amount)], ["Share", p1((b.amount / ageMx) * 100)]])} />)}</div>
             <div className="cf-leg">{F.B.filter((b) => b.amount > 0).map((b) => <span key={b.bucket}><i style={{ background: bcol(b.bucket) }} />{b.bucket === "Not due" ? "Not due" : b.bucket + " d"} {inr(b.amount)}</span>)}</div></> : <div className="fx-empty sm">No bill-wise receivables.</div>}
           {F.top.length > 0 && <><h4 className="cf-h4">{LB("top_overdue", "Largest overdue customers")}</h4><div className="cf-top">{F.top.slice(0, 6).map((t) => <div key={t.party} data-tip={tip(t.party, [["Overdue (open)", rs(t.overdue)], ["Share of all overdue", p1((t.overdue / (F.sums.od || 1)) * 100)]])}><span>{t.party}</span><Bar v={t.overdue} mx={topMx} col="var(--crit)" /><b className="num">{inr(t.overdue)}</b></div>)}</div></>}
-          <div className="cf-mini"><Kpi k={K.over60} onOpen={openK} /><Kpi k={K.dso} onOpen={openK} extra={`${days(P0.dso)} if every action is approved`} /></div></section>
+          <div className="cf-mini"><Kpi k={K.over60} onOpen={openK} /><Kpi k={K.dso} onOpen={openK} extra={`${days(P0.dso * F.dsoF)} if every action is approved`} /></div></section>
       </div>
 
+      </>}
       <h2 className="cf-sec">Actions and exposure <span>What FlowIQ found in the books, and what you have approved</span></h2>
       <div className="fx-bento">
         <section className="fx-tile s7">
@@ -162,8 +164,8 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
           <div className="fx-appr">
             <div className="fx-ring">
               <svg viewBox="0 0 110 110" width="128" height="128" role="img" aria-label={`${pct.toFixed(0)}% approved`}>
-                <circle cx="55" cy="55" r={r} fill="none" stroke="#EEF1EC" strokeWidth="10" />
-                {pct > 0.5 && <circle cx="55" cy="55" r={r} fill="none" stroke="#0F6B5B" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 55 55)" className="arc" />}
+                <circle cx="55" cy="55" r={r} fill="none" stroke="#EEF2F8" strokeWidth="10" />
+                {pct > 0.5 && <circle cx="55" cy="55" r={r} fill="none" stroke="#2563EB" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(c * pct) / 100} ${c}`} transform="rotate(-90 55 55)" className="arc" />}
               </svg>
               <div><b className="num">{K0.done}<small>/{K0.total}</small></b><span>approved</span></div>
             </div>
@@ -201,8 +203,8 @@ export default function Board({ co, state, list, now, base, proj, onOpen, onEdit
         </section>
       </div>
 
-      <details className="fx-tile cf-na"><summary><b>What this data cannot show yet</b> <span className="sub">{F.NA.length} item{F.NA.length === 1 ? "" : "s"}, listed so a blank is never read as zero</span></summary>
-        <div className="cf-nal">{F.NA.map((n) => <div key={n.key}><b>{n.label}</b><span>{n.why}</span></div>)}</div></details>
+      {!checks && <details className="fx-tile cf-na"><summary><b>What this data cannot show yet</b> <span className="sub">{F.NA.length} item{F.NA.length === 1 ? "" : "s"}, listed so a blank is never read as zero</span></summary>
+        <div className="cf-nal">{F.NA.map((n) => <div key={n.key}><b>{n.label}</b><span>{n.why}</span></div>)}</div></details>}
 
       {dk && <MetricDrawer F={F} k={dk} onClose={() => setDk(null)} />}
     </div>
@@ -226,10 +228,10 @@ function MetricDrawer({ F, k: key, onClose }) {
     body.push(T(["Age", "Amount", "Share"], F.B.map((b) => [b.bucket, inr(b.amount), p1((b.amount / (F.sums.tot || 1)) * 100)])));
     if (F.top.length) body.push(T(["Customer", "Overdue (open)"], F.top.slice(0, 15).map((t) => [t.party, inr(t.overdue)])));
   } else if (["wc", "trade_liq", "cash", "payables", "duties", "inventory", "dso", "dpo", "dio", "ccc"].includes(key))
-    body.push(T(["Component", "Balance"], [["Cash and bank", F.K.cash.value], ["Receivables", F.K.receivables.value], ["Advances to suppliers", num(F.P.advances_to_vendors)], ["Payables", num(F.P.payables)], ["Duties and taxes (net, as in Tally)", num(F.P.duties_taxes_net)], ["Working capital", num(F.P.working_capital)]].filter((x) => x[1] != null).map(([l, v]) => [l, inr(v)])));
+    body.push(T(["Component", "Balance"], [["Cash and bank", F.K.cash.value], ["Receivables", F.K.receivables.value], ["Advances to suppliers", num(F.P.advances_to_vendors)], ["Stock", num(F.P.stock)], ["Payables", num(F.P.payables)], ["Bank overdraft", num(F.P.overdraft)], ["Duties and taxes (net, as in Tally)", num(F.P.duties_taxes_net)], ["Working capital", num(F.P.working_capital)]].filter((x) => x[1] != null).map(([l, v]) => [l, inr(v)])));
   if (F.LG && PLK.includes(key)) {
     const Q = F.LG.pl;
-    body.push(T(["Profit and loss", "Year to date", "% of revenue"], [["Revenue", Q.revenue], ["Purchases", -Q.purchases], ["Direct expenses", -Q.direct_expenses], ["Gross profit (before stock)", Q.gross_profit_before_stock], ["Other income", Q.other_income], ["Operating expenses", -Q.operating_expenses], ["EBITDA", Q.ebitda], ["Depreciation", -Q.depreciation], ["Interest and finance costs", -Q.interest], ["Profit before tax (before stock)", Q.pbt_before_stock]].map(([l, v]) => [l, sg(v), p1((Math.abs(v) / (Q.revenue || 1)) * 100)])));
+    body.push(T(["Profit and loss", "Year to date", "% of revenue"], [["Revenue", Q.revenue], ["Purchases", -Q.purchases], ["Direct expenses", -Q.direct_expenses], ...(F.LG.stock ? [["Change in stock", -Q.stock_change]] : []), [F.words.gp, Q.gross_profit_before_stock], ...(F.LG.kpi ? [] : [["Other income", Q.other_income]]), ["Operating expenses", -Q.operating_expenses], ["EBITDA", Q.ebitda], ["Depreciation", -Q.depreciation], ["Interest and finance costs", -Q.interest], ...(F.LG.kpi ? [["Other income", Q.other_income]] : []), [F.words.pbt, Q.pbt_before_stock]].map(([l, v]) => [l, sg(v), p1((Math.abs(v) / (Q.revenue || 1)) * 100)])));
     body.push(T(["Month", "Revenue", "Gross profit", "Operating exp.", "EBITDA", "Pre-tax"], F.LM.map((m) => [m.label, inr(m.revenue), inr(m.gross_profit_before_stock), inr(m.operating_expenses), sg(m.ebitda), sg(m.pbt_before_stock)])));
     body.push(T(["Expense ledger", "Group", "Year to date"], F.LG.expenses.map((x) => [x.ledger, x.group, inr(x.amount)])));
   }

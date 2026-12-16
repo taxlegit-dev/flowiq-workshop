@@ -5,6 +5,14 @@ import { AREAS, UC, inr } from "@/lib/engine";
 
 const P = {
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  pulse: "M3 12h4l2.5-6 4 12 2.5-6H21",
+  cog: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+  db: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  table: "M4 5h16v14H4zM4 10h16M4 15h16M10 5v14",
+  shield: "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z",
+  spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
+  sync: "M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5",
+  coin: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v8M9.5 10.5c0-1 1.1-1.5 2.5-1.5s2.5.6 2.5 1.6c0 2.4-5 1.2-5 3.6 0 1 1.1 1.8 2.5 1.8s2.5-.6 2.5-1.5",
   inbox: "M4 13l2.5-7h11L20 13M4 13v6h16v-6M4 13h4.5l1.5 2.5h4l1.5-2.5H20",
   file: "M7 3h7l5 5v13H7zM14 3v5h5",
   download: "M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14",
@@ -43,8 +51,8 @@ export function Ic({ n, s = 16, className = "" }) {
 }
 
 // Area colours: one per business area, used by monograms, the exposure map and charts.
-const AREA_HUE = { rec: "#0F6B5B", pay: "#3B5FC0", gst: "#A0661A", proc: "#6A55A8", tax: "#B0476A", inv: "#4E7D2A", close: "#4B5563", mkt: "#C0563A" };
-const SPARE = ["#0F6B5B", "#3B5FC0", "#A0661A", "#6A55A8", "#B0476A", "#4E7D2A", "#4B5563", "#C0563A"];
+const AREA_HUE = { rec: "#2563EB", pay: "#0E8F8E", gst: "#A0661A", proc: "#6A55A8", tax: "#B0476A", inv: "#4E7D2A", close: "#4B5563", mkt: "#C0563A" };
+const SPARE = ["#2563EB", "#0E8F8E", "#A0661A", "#6A55A8", "#B0476A", "#4E7D2A", "#4B5563", "#C0563A"];
 export const AREA_ICON = { rec: "receipt", pay: "wallet", gst: "scale", proc: "cart", tax: "users", inv: "box", close: "report", mkt: "trend",
   dues: "receipt", billing: "file", vendors: "wallet", contracts: "users", utilities: "bolt", funds: "building", compliance: "checkc" };
 export const areaOf = (uc) => UC[uc]?.area || (AREAS || []).find((a) => a[2].includes(uc))?.[0] || "rec";

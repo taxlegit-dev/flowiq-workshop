@@ -6,7 +6,7 @@ import { AREA_ICON, Ic, Mono, SEV_RANK, areaOf, hueOfArea, tip } from "./ui";
 
 const fmtAmt = (n) => Number(n || 0).toLocaleString("en-IN");
 
-export function Row({ f, state, max, onOpen, onEdit, onUndo }) {
+export function Row({ f, state, max, onOpen, onEdit, onUndo, mayApprove = true }) {
   const done = !!state.approved[f.id];
   const what = f.title.startsWith(f.party + ":") ? f.title.slice(f.party.length + 1).trim() : f.title;
   const go = () => onOpen(f);
@@ -26,7 +26,7 @@ export function Row({ f, state, max, onOpen, onEdit, onUndo }) {
         <span className="fx-mb"><i style={{ width: `${Math.max(3, (Number(f.amount) / Math.max(max, 1)) * 100).toFixed(1)}%` }} /></span>
       </div>
       <div className="fx-row-n" onClick={(e) => done && e.stopPropagation()}>
-        {done ? <span className="fx-ok"><Ic n="check" s={14} />Approved<button className="fx-lnk" onClick={() => onUndo(f)}><Ic n="undo" s={13} />Undo</button></span>
+        {done ? <span className="fx-ok"><Ic n="check" s={14} />Approved{mayApprove && <button className="fx-lnk" onClick={() => onUndo(f)}><Ic n="undo" s={13} />Undo</button>}</span>
           : <span className="fx-go">Review</span>}
       </div>
     </div>
@@ -35,7 +35,7 @@ export function Row({ f, state, max, onOpen, onEdit, onUndo }) {
 
 const toList = () => setTimeout(() => { const el = document.querySelector(".fx-hub"); if (el && el.getBoundingClientRect().top < 0) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: "smooth" }); }, 30);
 
-export default function Hub({ state, list, now, seg, setSeg, area, setArea, uc, setUc, onOpen, onEdit, onUndo, onApproveAll }) {
+export default function Hub({ state, list, now, seg, setSeg, area, setArea, uc, setUc, onOpen, onEdit, onUndo, onApproveAll, mayApprove = true }) {
   const isDone = (f) => !!state.approved[f.id];
   const inSeg = (f) => (seg === "todo" ? !isDone(f) : seg === "done" ? isDone(f) : true);
   const pool = list.filter(inSeg);
@@ -67,7 +67,7 @@ export default function Hub({ state, list, now, seg, setSeg, area, setArea, uc, 
     <div className="fx-hub">
       <div className="fx-qhead">
         <div className="fx-seg" role="tablist">
-          {[["todo", "Needs your approval", "alert"], ["done", "Approved", "checkc"], ["all", "All", "list"]].map(([k, l, i]) => (
+          {[["todo", mayApprove ? "Needs your approval" : "Awaiting approval", "alert"], ["done", "Approved", "checkc"], ["all", "All", "list"]].map(([k, l, i]) => (
             <button key={k} aria-pressed={seg === k} onClick={() => setSeg(k)}><Ic n={i} s={15} />{l}<em className="num">{cnt(k)}</em></button>
           ))}
         </div>
@@ -117,11 +117,11 @@ export default function Hub({ state, list, now, seg, setSeg, area, setArea, uc, 
               {UC[uc]?.na ? <p className="fx-na">Not applicable to {seedMeta.company}: {UC[uc].na}</p> : <UcAnalysis uc={uc} state={state} />}
             </details>
           )}
-          {uc && openInUc > 1 && seg !== "done" && (
+          {uc && openInUc > 1 && seg !== "done" && mayApprove && (
             <div className="fx-bulk"><span><b>{openInUc}</b> open {UC[uc]?.short} actions</span><button className="fx-btn ghost sm" onClick={onApproveAll}>Approve all {openInUc}</button></div>
           )}
           {rows.length ? (
-            <div className="fx-list">{rows.map((f) => <Row key={f.id} f={f} state={state} max={max} onOpen={onOpen} onEdit={onEdit} onUndo={onUndo} />)}</div>
+            <div className="fx-list">{rows.map((f) => <Row key={f.id} f={f} state={state} max={max} onOpen={onOpen} onEdit={onEdit} onUndo={onUndo} mayApprove={mayApprove} />)}</div>
           ) : (
             <div className="fx-empty"><Ic n="checkc" s={22} /><b>{seg === "done" ? "Nothing approved here yet" : "Nothing waiting here"}</b>
               <span>{seg === "done" ? "Approve an action and it moves here, with its effect on the numbers above." : `No open actions for ${seedMeta.company} in ${scope}.`}</span></div>

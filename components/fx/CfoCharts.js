@@ -124,7 +124,7 @@ export function StepLine({ pts, label, col = "var(--ok)", h = 260 }) {
 // Revenue to profit, as a ledger of bars.
 export function Bridge({ F }) {
   const Q = F.LG.pl;
-  const rows = [["Revenue", Q.revenue, "t"], ["Purchases and direct costs", -Q.direct_costs, ""], ["Gross profit (before stock)", Q.gross_profit_before_stock, "t"], ["Other income", Q.other_income, ""], ["Operating expenses", -Q.operating_expenses, ""], ["EBITDA", Q.ebitda, "t"], ["Depreciation", -Q.depreciation, ""], ["Interest", -Q.interest, ""], ["Profit before tax (before stock)", Q.pbt_before_stock, "t"]].filter((r) => r[2] || Math.abs(r[1]) >= 1);
+  const rows = [["Revenue", Q.revenue, "t"], [F.words.cost, -Q.direct_costs, ""], [F.words.gp, Q.gross_profit_before_stock, "t"], ...(F.LG.kpi ? [] : [["Other income", Q.other_income, ""]]), ["Operating expenses", -Q.operating_expenses, ""], ["EBITDA", Q.ebitda, "t"], ["Depreciation", -Q.depreciation, ""], ["Interest", -Q.interest, ""], ...(F.LG.kpi ? [["Other income", Q.other_income, ""]] : []), [F.words.pbt, Q.pbt_before_stock, "t"]].filter((r) => r[2] || Math.abs(r[1]) >= 1);
   const mx = Math.max(1, ...rows.map((r) => Math.abs(r[1])));
   return (
     <div className="cf-wc">{rows.map(([l, v, t]) => (

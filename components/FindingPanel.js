@@ -42,7 +42,7 @@ export default function FindingPanel({ f, state, onClose, onApprove, demo, waOk,
           <h4>Why</h4>
           <p>{f.title}</p>
           <p className="muted">{f.root ? `${f.root}. ` : ""}{docs.length ? `Documents found: ${docs.join(", ")}.` : ""}</p>
-          {f.review && <p className="muted"><b className="ink">Reviewed by Claude:</b> kept - {f.review}</p>}
+          {f.review && <p className="muted"><b className="ink">FlowIQ review:</b> kept - {f.review}</p>}
 
           <h4>When you approve</h4>
           <ul className="fd-list">

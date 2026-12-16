@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { OWNER, SOURCE, UC, compute, impactOf, inr, LB } from "@/lib/engine";
 import { Ic, Mono, areaLabel, areaOf, days } from "./ui";
 
-export default function CaseFile({ f, state, onClose, onApprove, onUndo, demo, waOk, email }) {
+export default function CaseFile({ f, state, onClose, onApprove, onUndo, mayApprove = true, demo, waOk, email }) {
   const [subject, setSubject] = useState(f.subject || f.label || f.action);
   const [body, setBody] = useState(f.body || "");
   const [mail, setMail] = useState(!demo && !!f.body);
@@ -38,11 +38,11 @@ export default function CaseFile({ f, state, onClose, onApprove, onUndo, demo, w
         <div className="fx-cf-top">
           <div className="fx-cf-band">
             <Mono name={f.party} uc={f.uc} sev={f.severity} size="lg" />
-            <div><span className="area">{areaLabel(areaOf(f.uc))} · {UC[f.uc]?.short} · {done ? "Approved" : "Ready for you"}</span><h2>{f.party}</h2></div>
+            <div><span className="area">{areaLabel(areaOf(f.uc))} · {UC[f.uc]?.short} · {done ? "Approved" : mayApprove ? "Ready for you" : "Awaiting approval"}</span><h2>{f.party}</h2></div>
             <div className="fx-cf-amt"><b className="num">{inr(f.amount, true)}</b><span>at stake</span></div>
           </div>
           <button className="fx-x" onClick={onClose} aria-label="Close"><Ic n="x" s={16} /></button>
-          <div className="fx-step">{["Found", "Your decision", "Message sent", "Numbers updated"].map((l, k) => <div key={l} className={k < step ? "on" : k === step ? "cur" : ""}>{l}</div>)}</div>
+          <div className="fx-step">{["Found", mayApprove ? "Your decision" : "Approval", "Message sent", "Numbers updated"].map((l, k) => <div key={l} className={k < step ? "on" : k === step ? "cur" : ""}>{l}</div>)}</div>
         </div>
 
         <div className="fx-cf-body">
@@ -50,7 +50,7 @@ export default function CaseFile({ f, state, onClose, onApprove, onUndo, demo, w
             <div className="fx-why"><div className="ttl">{what}</div>
               {(f.root || docs.length > 0) && <p>{f.root ? `${f.root}. ` : ""}{docs.length ? `Documents found: ${docs.join(", ")}.` : ""}</p>}
               <div className="fx-facts">{facts.map(([k, v]) => <span key={k}>{k} <b>{String(v)}</b></span>)}</div>
-              {f.review && <p className="rev"><b>Reviewed by Claude:</b> kept - {f.review}</p>}
+              {f.review && <p className="rev"><b>FlowIQ review:</b> kept - {f.review}</p>}
             </div>
           </section>
 
@@ -102,7 +102,9 @@ export default function CaseFile({ f, state, onClose, onApprove, onUndo, demo, w
 
         <div className="fx-dact">
           {done ? (
-            <><span className="fx-ok big"><Ic n="checkc" s={18} />Approved</span><button className="fx-btn ghost" onClick={() => onUndo(f)}><Ic n="undo" s={15} />Undo</button><button className="fx-btn ghost" onClick={onClose}>Close</button></>
+            <><span className="fx-ok big"><Ic n="checkc" s={18} />Approved</span>{mayApprove && <button className="fx-btn ghost" onClick={() => onUndo(f)}><Ic n="undo" s={15} />Undo</button>}<button className="fx-btn ghost" onClick={onClose}>Close</button></>
+          ) : !mayApprove ? (
+            <><span className="fx-hint">An owner or finance manager approves this item.</span><button className="fx-btn ghost" onClick={onClose}>Close</button></>
           ) : (
             <>
               <button className="fx-btn pri" onClick={() => onApprove({ ...f, subject, body }, mail && !!body, wa && waOk)}>Approve and send</button>
