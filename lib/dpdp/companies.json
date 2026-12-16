@@ -1,0 +1,1157 @@
+[
+ {
+  "name": "Vardhan Home & Industrial",
+  "soc": false,
+  "asof": "2026-11-23",
+  "tally": {
+   "ledgers": 190,
+   "vouchers": 4287,
+   "debtors": 31,
+   "creditors": 44
+  },
+  "A": {
+   "customers": true,
+   "web": true,
+   "marketing": true,
+   "cctv": false,
+   "vendors": true,
+   "abroad": true,
+   "children": false
+  },
+  "why": {
+   "customers": "Ledgers show sales to individuals: Counter Sales - Walk-in, Website Sales - Razorpay, Sales - Interstate - Online",
+   "web": "Ledgers: Website Sales - Razorpay, Payment Gateway Charges",
+   "marketing": "FlowIQ sends payment reminders on WhatsApp for this company; offers not seen in Tally",
+   "cctv": "No security agency in Tally — confirm with the company",
+   "vendors": "8 vendors in Tally likely handle personal data",
+   "abroad": "Cloud / marketplace services in use — confirm where data is stored",
+   "children": "No sign of children's data"
+  },
+  "groups": [
+   [
+    "Customers",
+    "31 customer ledgers · 16 individuals or proprietorships · 946 sales vouchers",
+    "Names, phones, GSTIN/PAN of proprietors, addresses, order and payment history",
+    "Orders, invoices, collections",
+    "Contract; tax records by law",
+    "Tally, order systems, Razorpay"
+   ],
+   [
+    "Vendors",
+    "44 vendor ledgers · 31 individuals or proprietorships",
+    "Names, phones, PAN, bank accounts of proprietors and landlords",
+    "Purchases, payments, TDS",
+    "Contract; tax records by law",
+    "Tally, bank portal"
+   ]
+  ],
+  "people": [
+   {
+    "n": "Gayatri Nursing Home",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Gupta Builders",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Ideal Interiors",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Krishna Medical Hall",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Om Pharma Agencies",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Om Pharmacy",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Om Sai Painters",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Rakesh Plumbing Contractor",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Rudra Pharma",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sanjivani Distributors",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sharma Electricals (Contractor)",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shree Hari Chemists",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shreeji Medical Stores",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sterling Diagnostics",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Wellness Chemists",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Asian Coatings Distributors",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Bhilai Steel Traders",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "BoxKart Packaging",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Dakshin Logistics",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Desert Macrame Studio",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Faridabad Fasteners",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Fastway Transport",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Jai Durga Traders",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Jaipur Blue Art Pottery",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Jaipur Brass Crafts",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Kartik Packaging",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Khurja Pottery Works",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Kolkata Jute Products",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Kumar Enterprises",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Makrana Marble Crafts",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Medilife Pharma C&F (Haryana)",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Mehra & Associates",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Modern Hardware Store",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Mr Hasmukh Desai (Warehouse Rent)",
+    "k": "Vendor",
+    "kind": "Individual"
+   },
+   {
+    "n": "Mrs Kamla Devi (Shop Rent)",
+    "k": "Vendor",
+    "kind": "Individual"
+   },
+   {
+    "n": "National Cement Agency",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Prakash Hardware Wholesale",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Prime Industrial Supplies",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Royal Paints Distributor - Noida",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Saharanpur Wood Crafts",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sanganer Block Prints",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sharma Electroplating Works",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shree Ganesh Lubricants",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Supreme Pipes Distributors",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Swift Pharma Logistics",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Vishwas Sanitary Ware",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   }
+  ],
+  "procs": [
+   {
+    "n": "Bharat General Insurance Co",
+    "role": "Insurer",
+    "data": "Employee and asset details for policies"
+   },
+   {
+    "n": "Dakshin Logistics",
+    "role": "Transport / courier",
+    "data": "Customer names, phones, delivery addresses"
+   },
+   {
+    "n": "Fastway Transport",
+    "role": "Transport / courier",
+    "data": "Customer names, phones, delivery addresses"
+   },
+   {
+    "n": "Mehra & Associates",
+    "role": "CA / legal adviser",
+    "data": "Books, party data, employee data for audit and filings"
+   },
+   {
+    "n": "Swift Pharma Logistics",
+    "role": "Transport / courier",
+    "data": "Customer names, phones, delivery addresses"
+   },
+   {
+    "n": "Vendor behind 'Housekeeping & Canteen'",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "Razorpay",
+    "role": "Payment gateway",
+    "data": "Customer names, phones, payment details"
+   },
+   {
+    "n": "Vendor behind 'Telephone & Internet'",
+    "role": "Telecom / internet",
+    "data": "Call and usage records"
+   }
+  ],
+  "risks": [
+   [
+    "Individual landlords and advisers",
+    "Mr Hasmukh Desai (Warehouse Rent), Mrs Kamla Devi (Shop Rent) are individuals: PAN, bank and address are personal data",
+    "Limit access to the vendor master; mask PAN and bank in reports"
+   ],
+   [
+    "Walk-in and website customers",
+    "Counter Sales - Walk-in, Website Sales - Razorpay collect phones and addresses at the counter or online",
+    "Notice at checkout and on the website; consent for offers"
+   ],
+   [
+    "Marketplace orders",
+    "Shipping labels and return slips carry buyer names and addresses",
+    "Shred or delete after dispatch; restrict label printing"
+   ],
+   [
+    "Proprietor customers",
+    "Gayatri Nursing Home, Gupta Builders, Ideal Interiors — owner's name, phone and PAN",
+    "Same notice and rights process as individuals"
+   ],
+   [
+    "Vendors with access",
+    "Bharat General Insurance Co, Dakshin Logistics, Fastway Transport handle personal data for the company",
+    "Data-processing agreement on Zoho Sign"
+   ]
+  ],
+  "dsr": [
+   {
+    "id": "DR-101",
+    "who": "Gayatri Nursing Home",
+    "type": "Correction",
+    "ch": "WhatsApp",
+    "ago": 40,
+    "note": "Wrong phone / address on file"
+   },
+   {
+    "id": "DR-102",
+    "who": "Gupta Builders",
+    "type": "Erasure",
+    "ch": "WhatsApp",
+    "ago": 75,
+    "note": "Stop messages and delete my data"
+   },
+   {
+    "id": "DR-103",
+    "who": "Ideal Interiors",
+    "type": "Access",
+    "ch": "Email",
+    "ago": 12,
+    "note": "What personal data do you hold about me?"
+   },
+   {
+    "id": "DR-104",
+    "who": "Krishna Medical Hall",
+    "type": "Grievance",
+    "ch": "WhatsApp",
+    "ago": 3,
+    "note": "Received a reminder meant for someone else"
+   },
+   {
+    "id": "DR-105",
+    "who": "Asian Coatings Distributors",
+    "type": "Access",
+    "ch": "Website form",
+    "ago": 20,
+    "note": "What personal data do you hold about me?"
+   }
+  ],
+  "breach": "The courier portal account (Dakshin Logistics) is misused and customer delivery addresses are exported",
+  "affected": "1,200 customers",
+  "contacts": 31,
+  "key": "vardhan"
+ },
+ {
+  "name": "Aanya Kitchen & Home",
+  "soc": false,
+  "asof": "2026-10-31",
+  "tally": {
+   "ledgers": 45,
+   "vouchers": 5123,
+   "debtors": 1,
+   "creditors": 6
+  },
+  "A": {
+   "customers": true,
+   "web": false,
+   "marketing": true,
+   "cctv": false,
+   "vendors": true,
+   "abroad": true,
+   "children": false
+  },
+  "why": {
+   "customers": "Amazon buyers: Amazon holds buyer data (FBA); Aanya sees order IDs and return details — mostly Amazon's obligation",
+   "web": "No website or payment-gateway ledgers in Tally",
+   "marketing": "FlowIQ sends payment reminders on WhatsApp for this company; offers not seen in Tally",
+   "cctv": "No security agency in Tally — confirm with the company",
+   "vendors": "1 vendor in Tally likely handles personal data",
+   "abroad": "Cloud / marketplace services in use — confirm where data is stored",
+   "children": "No sign of children's data"
+  },
+  "groups": [
+   [
+    "Customers",
+    "1 customer ledgers · 0 individuals or proprietorships · 4471 sales vouchers",
+    "Names, phones, GSTIN/PAN of proprietors, addresses, order and payment history",
+    "Orders, invoices, collections",
+    "Contract; tax records by law",
+    "Tally, order systems"
+   ],
+   [
+    "Vendors",
+    "6 vendor ledgers · 3 individuals or proprietorships",
+    "Names, phones, PAN, bank accounts of proprietors and landlords",
+    "Purchases, payments, TDS",
+    "Contract; tax records by law",
+    "Tally, bank portal"
+   ]
+  ],
+  "people": [
+   {
+    "n": "Moradabad Art Metal & Decor",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Noida Polymers & Homeware",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sunrise Estates (Warehouse Landlord)",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   }
+  ],
+  "procs": [
+   {
+    "n": "Vendor behind 'Telephone & Internet'",
+    "role": "Telecom / internet",
+    "data": "Call and usage records"
+   }
+  ],
+  "risks": [
+   [
+    "Marketplace orders",
+    "Shipping labels and return slips carry buyer names and addresses",
+    "Shred or delete after dispatch; restrict label printing"
+   ],
+   [
+    "Vendors with access",
+    "Vendor behind 'Telephone & Internet' handles personal data for the company",
+    "Data-processing agreement on Zoho Sign"
+   ]
+  ],
+  "dsr": [
+   {
+    "id": "DR-101",
+    "who": "Moradabad Art Metal & Decor",
+    "type": "Correction",
+    "ch": "WhatsApp",
+    "ago": 40,
+    "note": "Wrong phone / address on file"
+   }
+  ],
+  "breach": "A box of printed Amazon return slips with buyer names and addresses is lost from the warehouse",
+  "affected": "380 buyers",
+  "contacts": 1,
+  "key": "aanya"
+ },
+ {
+  "name": "Kaveri Pumps & Valves",
+  "soc": false,
+  "asof": "2026-11-23",
+  "tally": {
+   "ledgers": 106,
+   "vouchers": 1905,
+   "debtors": 11,
+   "creditors": 26
+  },
+  "A": {
+   "customers": true,
+   "web": false,
+   "marketing": true,
+   "cctv": true,
+   "vendors": true,
+   "abroad": true,
+   "children": false
+  },
+  "why": {
+   "customers": "9 of 11 customers look like proprietorships — owner's name and phone are personal data",
+   "web": "No website or payment-gateway ledgers in Tally",
+   "marketing": "FlowIQ sends payment reminders on WhatsApp for this company; offers not seen in Tally",
+   "cctv": "Security spend: Sentinel Security Services, Security Charges — CCTV and visitor logs likely",
+   "vendors": "6 vendors in Tally likely handle personal data",
+   "abroad": "Cloud / marketplace services in use — confirm where data is stored",
+   "children": "No sign of children's data"
+  },
+  "groups": [
+   [
+    "Customers",
+    "11 customer ledgers · 9 individuals or proprietorships · 271 sales vouchers",
+    "Names, phones, GSTIN/PAN of proprietors, addresses, order and payment history",
+    "Orders, invoices, collections",
+    "Contract; tax records by law",
+    "Tally, order systems"
+   ],
+   [
+    "Vendors",
+    "26 vendor ledgers · 19 individuals or proprietorships",
+    "Names, phones, PAN, bank accounts of proprietors and landlords",
+    "Purchases, payments, TDS",
+    "Contract; tax records by law",
+    "Tally, bank portal"
+   ],
+   [
+    "Visitors on CCTV",
+    "Gate cameras",
+    "Video, visitor log",
+    "Security",
+    "Legitimate use (safety) with signage",
+    "Security agency"
+   ]
+  ],
+  "people": [
+   {
+    "n": "Doaba Agri Traders",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Ganga Water Solutions",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Kisan Seva Kendra",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Malwa Pumps & Spares",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Narmada Agro Equipments",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Prabhat Pump House",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Rathi Engineering Works",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shree Krishna Hydraulics",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Vindhya Agro Services",
+    "k": "Customer",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Adv. Sanjay Malik",
+    "k": "Vendor",
+    "kind": "Individual"
+   },
+   {
+    "n": "Annapurna Caterers",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Apex Machine Tools",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Asian Industrial Paints",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Bharat Steel Rods",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Bright Software Solutions",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Delta Electricals",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Faridabad Fasteners & Hardware",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Gupta Wire House",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Highway Toyota Motors",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Hindustan Copper Winding Wires",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Kartikeya Packaging",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Mehta & Associates",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Mr Rajesh Khurana (Factory Rent)",
+    "k": "Vendor",
+    "kind": "Individual"
+   },
+   {
+    "n": "Prime Industrial Supplies",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Rathi Machining Works",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Seal-Tech Engineers",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Sentinel Security Services",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shree Balaji Roadways",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   }
+  ],
+  "procs": [
+   {
+    "n": "Adv. Sanjay Malik",
+    "role": "CA / legal adviser",
+    "data": "Books, party data, employee data for audit and filings"
+   },
+   {
+    "n": "Bright Software Solutions",
+    "role": "Software vendor (AMC)",
+    "data": "Access to Tally / systems holding personal data"
+   },
+   {
+    "n": "Mehta & Associates",
+    "role": "CA / legal adviser",
+    "data": "Books, party data, employee data for audit and filings"
+   },
+   {
+    "n": "New India Assurance Co",
+    "role": "Insurer",
+    "data": "Employee and asset details for policies"
+   },
+   {
+    "n": "Sentinel Security Services",
+    "role": "Security agency",
+    "data": "CCTV footage, visitor and resident logs"
+   },
+   {
+    "n": "Shree Balaji Roadways",
+    "role": "Transport / courier",
+    "data": "Customer names, phones, delivery addresses"
+   }
+  ],
+  "risks": [
+   [
+    "Individual landlords and advisers",
+    "Adv. Sanjay Malik, Mr Rajesh Khurana (Factory Rent) are individuals: PAN, bank and address are personal data",
+    "Limit access to the vendor master; mask PAN and bank in reports"
+   ],
+   [
+    "Proprietor customers",
+    "Doaba Agri Traders, Ganga Water Solutions, Kisan Seva Kendra — owner's name, phone and PAN",
+    "Same notice and rights process as individuals"
+   ],
+   [
+    "Vendors with access",
+    "Adv. Sanjay Malik, Bright Software Solutions, Mehta & Associates handle personal data for the company",
+    "Data-processing agreement on Zoho Sign"
+   ]
+  ],
+  "dsr": [
+   {
+    "id": "DR-101",
+    "who": "Doaba Agri Traders",
+    "type": "Correction",
+    "ch": "WhatsApp",
+    "ago": 40,
+    "note": "Wrong phone / address on file"
+   },
+   {
+    "id": "DR-102",
+    "who": "Ganga Water Solutions",
+    "type": "Erasure",
+    "ch": "WhatsApp",
+    "ago": 75,
+    "note": "Stop messages and delete my data"
+   },
+   {
+    "id": "DR-103",
+    "who": "Kisan Seva Kendra",
+    "type": "Access",
+    "ch": "Email",
+    "ago": 12,
+    "note": "What personal data do you hold about me?"
+   },
+   {
+    "id": "DR-104",
+    "who": "Malwa Pumps & Spares",
+    "type": "Grievance",
+    "ch": "WhatsApp",
+    "ago": 3,
+    "note": "Received a reminder meant for someone else"
+   },
+   {
+    "id": "DR-105",
+    "who": "Adv. Sanjay Malik",
+    "type": "Access",
+    "ch": "Website form",
+    "ago": 20,
+    "note": "What personal data do you hold about me?"
+   }
+  ],
+  "breach": "A dealer list with owners' names, phones and PAN is shared from the Bright Software support login",
+  "affected": "11 dealers",
+  "contacts": 11,
+  "key": "kaveri"
+ },
+ {
+  "name": "Aravali Heights AOA (Housing Society)",
+  "soc": true,
+  "asof": "2026-10-31",
+  "tally": {
+   "ledgers": null,
+   "vouchers": 6358,
+   "debtors": 37,
+   "creditors": 19
+  },
+  "A": {
+   "customers": true,
+   "web": true,
+   "marketing": true,
+   "cctv": true,
+   "vendors": true,
+   "abroad": false,
+   "children": true
+  },
+  "why": {
+   "customers": "432 flats — member ledgers with names (e.g. A-0103 Manish Sethi)",
+   "web": "Ledgers: Payment Gateway Charges",
+   "marketing": "FlowIQ sends payment reminders on WhatsApp for this company; society notices to residents on WhatsApp",
+   "cctv": "Security spend: Rakshak Guarding Services, Security Services — CCTV and visitor logs likely",
+   "vendors": "9 vendors in Tally likely handle personal data",
+   "abroad": "Not visible in Tally — confirm",
+   "children": "Resident and access-card registers usually include children — confirm"
+  },
+  "groups": [
+   [
+    "Members and residents",
+    "432 flats · 37 named in current findings",
+    "Names, flat numbers, phones, dues, payment history",
+    "Maintenance billing, dues recovery, notices",
+    "Membership under bye-laws; consent for WhatsApp groups",
+    "Tally, society app, WhatsApp groups"
+   ],
+   [
+    "Visitors and staff on CCTV",
+    "Gate and lift cameras",
+    "Video, visitor log, vehicle numbers",
+    "Security",
+    "Legitimate use (safety) with signage",
+    "Security agency, DVR"
+   ],
+   [
+    "Vendors",
+    "19 vendor ledgers · 9 individuals or proprietorships",
+    "Names, phones, PAN, bank accounts of proprietors and landlords",
+    "Purchases, payments, TDS",
+    "Contract; tax records by law",
+    "Tally, bank portal"
+   ]
+  ],
+  "people": [
+   {
+    "n": "A-0103 Manish Sethi",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0406 Usha Singh",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0408 Kavita Rathore",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0504 Pallavi Dubey",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0702 Rakesh Verma",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0806 Shalini Malhotra",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-0907 Gaurav Agarwal",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-1005 Sneha Rathore",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "A-1208 Geeta Pandey",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-0302 Meena Mehta",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-0603 Shalini Rastogi",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-0607 Isha Nair",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-0903 Suresh Yadav",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-1105 Ajay Dubey",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-1302 Hemant Bisht",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-1304 Lalit Mittal",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "B-1403 Alok Verma",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0101 Abhishek Gupta",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0201 Ankit Tyagi",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0205 Sneha Tyagi",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0303 Usha Jain",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0504 Rekha Sharma",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-0703 Abhishek Bhatia",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-1104 Neha Bansal",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "C-1402 Rohit Verma",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-0101 Seema Joshi",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-0403 Archana Arora",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-0702 Deepa Sood",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-1006 Kiran Dubey",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-1101 Varun Sood",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "D-1301 Lalit Jain",
+    "k": "Member",
+    "kind": "Individual"
+   },
+   {
+    "n": "GreenLeaf Landscapes",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Hydro Pump Services",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "PestShield Services",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "PowerGen DG Services",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Rakshak Guarding Services",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shiv Shakti Fuels",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Shree Balaji Enterprises",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Utsav Caterers & Decorators",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   },
+   {
+    "n": "Yamuna Water Suppliers",
+    "k": "Vendor",
+    "kind": "Proprietorship (individual)"
+   }
+  ],
+  "procs": [
+   {
+    "n": "AquaPure STP Operators Pvt Ltd",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "Bharat General Insurance Co Ltd",
+    "role": "Insurer",
+    "data": "Employee and asset details for policies"
+   },
+   {
+    "n": "CleanSphere Facility Services Pvt Ltd",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "PestShield Services",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "PowerGen DG Services",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "Rakshak Guarding Services",
+    "role": "Security agency",
+    "data": "CCTV footage, visitor and resident logs"
+   },
+   {
+    "n": "SkyLink Towers Pvt Ltd",
+    "role": "Facility vendor",
+    "data": "Resident names, flat numbers, phone numbers for service"
+   },
+   {
+    "n": "Vendor behind 'DG AMC'",
+    "role": "Software vendor (AMC)",
+    "data": "Access to Tally / systems holding personal data"
+   },
+   {
+    "n": "Vendor behind 'Payment Gateway Charges'",
+    "role": "Payment gateway",
+    "data": "Customer names, phones, payment details"
+   }
+  ],
+  "risks": [
+   [
+    "Defaulter list",
+    "FlowIQ's defaulter report names members with dues; circulating it in resident WhatsApp groups would disclose personal data beyond its purpose",
+    "Share only with the managing committee; send each member their own dues privately"
+   ],
+   [
+    "Unidentified remitters",
+    "Receipts from unknown payers lead staff to search members' details informally",
+    "Match through the bank reference; log every lookup"
+   ],
+   [
+    "Facility vendors",
+    "Guards, housekeeping and STP operators see resident names, flat numbers and phones",
+    "Data-processing clause in every vendor contract"
+   ],
+   [
+    "Vendors with access",
+    "AquaPure STP Operators Pvt Ltd, Bharat General Insurance Co Ltd, CleanSphere Facility Services Pvt Ltd handle personal data for the company",
+    "Data-processing agreement on Zoho Sign"
+   ]
+  ],
+  "dsr": [
+   {
+    "id": "DR-101",
+    "who": "A-0103 Manish Sethi",
+    "type": "Correction",
+    "ch": "WhatsApp",
+    "ago": 40,
+    "note": "Wrong phone / address on file"
+   },
+   {
+    "id": "DR-102",
+    "who": "A-0406 Usha Singh",
+    "type": "Erasure",
+    "ch": "WhatsApp",
+    "ago": 75,
+    "note": "Stop messages and delete my data"
+   },
+   {
+    "id": "DR-103",
+    "who": "A-0408 Kavita Rathore",
+    "type": "Access",
+    "ch": "Email",
+    "ago": 12,
+    "note": "What personal data do you hold about me?"
+   },
+   {
+    "id": "DR-104",
+    "who": "A-0504 Pallavi Dubey",
+    "type": "Grievance",
+    "ch": "WhatsApp",
+    "ago": 3,
+    "note": "Received a reminder meant for someone else"
+   },
+   {
+    "id": "DR-105",
+    "who": "GreenLeaf Landscapes",
+    "type": "Access",
+    "ch": "Website form",
+    "ago": 20,
+    "note": "What personal data do you hold about me?"
+   }
+  ],
+  "breach": "The defaulter list with names, flats and dues is forwarded to the residents' WhatsApp group",
+  "affected": "10+ members",
+  "contacts": 432,
+  "key": "aravali"
+ }
+]
