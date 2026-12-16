@@ -1,253 +1,172 @@
 "use client";
-// The thirteen pages of FlowIQ Privacy. Each one gets the company (o), its record (s), the counts (n) and run() for actions.
-import { useEffect, useState } from "react";
+// The pages of FlowIQ Privacy. Each gets the company (o), its record (s), the counts (n), run() for actions and open() for the side panel.
+import { useEffect, useMemo, useState } from "react";
 import { Ic } from "../fx/ui";
 import { Card } from "../fx/fin/kit";
-import { PHASES, PLAYBOOK, QUESTIONS, WA_TEMPLATES, controls, ctlStatus, daysLeft, docOf, docTabs, drillSteps, dueIn, dueOn, fmt, plural, shortName, summary, tasks, waBreach, waNotice } from "@/lib/dpdp/model";
+import { KINDS, PLAYBOOK, VQ, docTabs, when } from "@/lib/dpdp/texts";
+import { PHASES, QUESTIONS, REPORTS, TOLD, WA_TEMPLATES, advice, controls, ctlStatus, daysLeft, dueIn, dueOn, fmt, isDone, people, plainName, plural, queue, report, risk, shortName, steps, summary, tasks, toCSV, toICS, waiting } from "@/lib/dpdp/model";
+import { Bar, Due, Facts, Li, Table, Tabs, Tag, Tile, Warn, num, saveText } from "./kit";
 
-/* ---- shared pieces */
-const num = (v) => Number(v).toLocaleString("en-IN");
-const pick = (v, ok, warn, bad) => (ok.includes(v) ? "ok" : warn.includes(v) ? "warn" : bad.includes(v) ? "bad" : "");
-const Tag = ({ c = "", children }) => <span className={`dp-tag ${c}`}>{children}</span>;
-const Bar = ({ v, w }) => <span className="dp-bar" style={w ? { width: w } : undefined}><i style={{ width: `${v}%` }} /></span>;
-const Kpi = ({ l, v, c = "" }) => <div className={`dp-kpi ${c}`}><span>{l}</span><b className="num">{v}</b></div>;
-function Table({ head, rows, wide }) {
-  if (!rows.length) return <p className="fx-hint">Nothing yet.</p>;
-  return (
-    <div className="dp-tw" tabIndex={wide ? 0 : undefined}>
-      <table className={wide ? "wide" : ""}><thead><tr>{head.map((h, i) => <th key={i}>{h || <span className="dp-sr">Action</span>}</th>)}</tr></thead>
-        <tbody>{rows.map((r, i) => <tr key={r.key ?? i}>{(r.cells || r).map((c, j) => <td key={j} data-l={head[j]}>{c}</td>)}</tr>)}</tbody></table>
-    </div>
-  );
-}
-function Hero({ title, text, side, big, after, children }) {
-  return (
-    <section className="fx-hero dp-hero">
-      <div><h2>{title}</h2><p>{text}</p>{children}</div>
-      <div className="r">{side && <span>{side}</span>}{big != null && <b className="num">{big}</b>}{after}</div>
-    </section>
-  );
-}
-const NotConnected = ({ name, text, go }) => (
-  <div className="dp-warn"><Ic n="alert" /><span><b>{name} is not connected.</b> {text}</span><button className="fx-btn sm pri" onClick={() => go("int")}>Connect</button></div>
-);
-const Wa = ({ children }) => <div className="dp-wa">{children}</div>;
-const stTone = { Tested: "ok", Implemented: "info", "In progress": "warn" };
+
+const safe = (t) => t.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
 /* ---- portfolio */
-function All({ list, all, openCo }) {
+function All({ list, all, openCo, open }) {
+  const rows = list.map((o) => { const s = all[o.key], q = queue(s, o); return { o, n: summary(s), q, late: q.filter((x) => x.in < 0).length }; });
   return <>
-    <Hero title={`DPDP programmes generated for ${list.length} companies from their Tally data`} text="Each company's ledgers were read for customers, members, vendors and expenses that point to personal data. Open one to run it."
-      side="Individuals and proprietors found" big={list.reduce((t, o) => t + o.people.length, 0)} />
-    <Card icon="building" title="Companies" sub="Your FlowIQ team reviews each programme with the company before it goes live">
-      <Table head={["Company", "Ledgers / vouchers", "People in ledgers", "Processors", "Controls", "Risks found", "Ready", ""]} rows={list.map((o) => {
-        const n = summary(all[o.key]);
-        return { key: o.key, cells: [<div key="n"><b>{o.name}</b><small>{o.soc ? "Housing society" : "Company"} · books {fmt(o.asof)}</small></div>, `${o.tally.ledgers || "—"} / ${num(o.tally.vouchers)}`, o.people.length, o.procs.length, n.controls, o.risks.length,
-          <div key="r"><Bar v={n.pct} w={110} /><small>{n.pct}%</small></div>, <button key="b" className="fx-btn sm" onClick={() => openCo(o.key)}>Open</button>] };
-      })} />
+    <Card icon="building" title={plural(list.length, "company", "companies")} sub="Open one to work on it" right={<button className="fx-btn pri sm" onClick={() => open({ p: "import", fresh: true })}><Ic n="sync" s={14} />Scan a Tally file</button>}>
+      <Table head={["Company", "People", "Told", "Open requests", "Vendors unsigned", "Open work", "Ready", ""]} rows={rows.map(({ o, n, q, late }) => ({ key: o.key, cells: [
+        <div key="n"><b>{o.name}</b><small>{o.own ? "Your file, kept in this browser" : `Sample ${o.soc ? "housing society" : "company"}`}</small></div>, n.people, `${n.told} of ${n.people}`, <span key="r">{n.open}{n.due30 ? <> <Tag c="warn">{n.due30} due in 30 days</Tag></> : null}</span>, n.unsigned, <span key="q">{q.length}{late ? <> <Tag c="bad">{late} late</Tag></> : null}</span>,
+        <div key="p"><Bar v={n.pct} w={100} /><small>{n.pct}%</small></div>, <button key="b" className="fx-btn sm" onClick={() => openCo(o.key)}>Open</button>] }))} />
     </Card>
+    {!list.some((o) => o.own) && <section className="fx-card dp-cta"><div><h2>Start with your own books</h2><p>Export ledgers from Tally and scan the file here. FlowIQ finds the people in it, lists what to do and opens each message ready to send. The file is not uploaded.</p></div><button className="fx-btn" onClick={() => open({ p: "import", fresh: true })}>Scan a Tally file</button></section>}
   </>;
 }
 
-/* ---- answers read from Tally */
-function Setup({ o, s, n, run, go }) {
+/* ---- home: the work queue */
+function Next({ o, s, n, go, open, act }) {
+  const [f, setF] = useState("all"), [own, setOwn] = useState(""), [more, setMore] = useState(false), q = useMemo(() => queue(s, o), [s, o]), W = waiting(s);
+  const late = q.filter((x) => x.in < 0), week = q.filter((x) => x.in <= 7), owners = [...new Set(q.map((x) => x.own))].sort();
+  const L = (f === "late" ? late : f === "week" ? week : q).filter((x) => !own || x.own === own), show = more ? L : L.slice(0, 10), T = tasks(s);
   return <>
-    <Hero title={`${o.name}: answers read from Tally`} side="Most obligations apply from 13 May 2027" big={`${daysLeft()} days`}
-      text={`${o.tally.ledgers ? `${o.tally.ledgers} ledgers · ` : ""}${num(o.tally.vouchers)} vouchers · ${plural(o.tally.debtors, o.soc ? "member" : "customer")}${o.soc ? " named" : ""} · ${o.tally.creditors} vendors · books as on ${fmt(o.asof)}. Change any answer the books can't show and regenerate.`} />
-    <Card icon="sliders" title="What personal data does the company handle?" sub="Each answer shows what in Tally led to it">
-      {QUESTIONS.map(([k, l]) => (
-        <div className="dp-q" key={k}><div><b>{l}</b><small>{o.why[k] || ""}</small></div>
-          <button className="dp-sw" role="switch" aria-checked={!!s.A[k]} aria-label={l} onClick={() => run({ t: "answer", k })} /></div>
-      ))}
-    </Card>
-    <div className="dp-row"><button className="fx-btn pri" onClick={() => { run({ t: "generate" }); go("home"); }}>Regenerate programme</button>
-      <span className="fx-hint">{o.groups.length} data groups · {n.controls} controls · {n.tasks} checklist tasks</span></div>
-  </>;
-}
-
-/* ---- readiness */
-function Home({ o, s, n, go }) {
-  const T = tasks(s), both = !n.toConnect, left = s.ppl.length - n.read;
-  const att = [
-    [both ? "ok" : "warn", both ? "WhatsApp and Zoho Sign connected" : "Connect WhatsApp Business API and Zoho Sign", "int"],
-    [left ? "warn" : "ok", left ? `${left} of ${s.ppl.length} people in the ledgers have not read the privacy notice` : "Everyone in the ledgers has read the privacy notice", "consent"],
-    [n.due30 ? "bad" : "ok", `${plural(n.due30, "rights request")} due within 30 days`, "rights"],
-    [n.unsigned ? "warn" : "ok", `${plural(n.unsigned, "processor")} without a signed agreement`, "vendors"],
-    [s.breach?.closed ? "ok" : "warn", s.breach ? (s.breach.closed ? "Breach drill recorded" : "Breach drill is running") : "No breach drill yet", "breach"],
-  ];
-  return <>
-    <Hero title={`${n.pct}% ready for 13 May 2027`} text={`${n.placed} of ${n.controls} controls in place · ${n.done} of ${n.tasks} tasks done · ${plural(s.ev.length, "piece")} of evidence`} side="Days left" big={daysLeft()}><Bar v={n.pct} /></Hero>
     <div className="dp-kpis">
-      <Kpi l="Notice read (people in ledgers)" v={`${n.read} / ${s.ppl.length}`} c={left ? "warn" : "ok"} /><Kpi l="Open rights requests" v={n.open} c={n.open ? "warn" : "ok"} />
-      <Kpi l="Processor agreements signed" v={`${s.env.length - n.unsigned} / ${s.env.length}`} c={n.unsigned ? "" : "ok"} /><Kpi l="Breach drill" v={s.breach ? (s.breach.closed ? "Done" : "Running") : "Not run"} c={s.breach?.closed ? "ok" : "warn"} />
+      <Tile v={daysLeft()} l="days to 13 May 2027" on={() => go("reports")} /><Tile v={late.length} l="overdue" c={late.length ? "bad" : "ok"} pressed={f === "late"} on={() => setF(f === "late" ? "all" : "late")} />
+      <Tile v={`${n.people - n.told} of ${n.people}`} l="people without a notice" c={n.people - n.told ? "warn" : "ok"} on={() => go("people")} /><Tile v={`${n.proven} of ${n.controls}`} l="controls proven" on={() => go("controls")} />
     </div>
-    <div className="dp-g2">
-      <div className="dp-col">
-        <Card icon="alert" title="Needs attention">{att.map(([c, t, g]) => <div className="dp-li" key={g}><i className={`dp-dot ${c}`} /><div>{t}</div><button className="fx-btn sm" onClick={() => go(g)}>Open</button></div>)}</Card>
-        <Card icon="trend" title="Plan to 13 May 2027">{PHASES.map(([name, by], i) => {
-          const ts = T.filter((t) => t.ph === i), d = ts.filter((t) => s.done[t.id]).length;
-          return <div className="dp-li" key={name}><div><b>{name}</b><small>by {fmt(by)} · {d} of {ts.length} done</small><Bar v={ts.length ? (d / ts.length) * 100 : 0} /></div></div>;
-        })}</Card>
-      </div>
-      <Card icon="search" title="Found in the books" sub="Privacy risks FlowIQ spotted in this company's Tally data">
-        {o.risks.map(([t, w, f]) => <div className="dp-li top" key={t}><i className="dp-dot warn" /><div><b>{t}</b><small>{w}</small><small><b>Fix:</b> {f}</small></div></div>)}
+    <div className="dp-side">
+      <Card icon="checkc" title="Do next" sub={L.length ? `${plural(L.length, "thing")} to do, most urgent first` : undefined} right={<><button className="fx-btn sm" onClick={() => open({ p: "newTask" })}>Add task</button><button className="fx-btn sm" disabled={!L.length} onClick={() => saveText(`${safe(plainName(o))}_dpdp_dates.ics`, toICS(L, o), "text/calendar")}><Ic n="clock" s={14} />Add to calendar</button></>}>
+        <div className="dp-filter"><Tabs label="Show" v={f} set={(x) => { setF(x); setMore(false); }} items={[["all", "All", q.length], ["late", "Overdue", late.length], ["week", "Next 7 days", week.length]]} />
+          <select value={own} onChange={(e) => setOwn(e.target.value)} aria-label="Owner"><option value="">All owners</option>{owners.map((x) => <option key={x}>{x}</option>)}</select></div>
+        {show.map((x, i) => <div className={`dp-job ${x.hot ? "hot" : ""}`} key={x.key}>
+          <div className="m"><b>{x.title}</b><small>{x.sub}</small></div>
+          <button className="dp-meta" onClick={() => open({ p: "plan", item: { key: x.key, title: x.title, own: x.own, due: x.due, page: x.page } })} aria-label={`Change owner or date: ${x.title}`}><Due d={x.due} n={x.in} /><span>{x.own}</span></button>
+          <button className={`fx-btn sm ${i === 0 ? "pri" : ""}`} onClick={() => act(x.panel)}>{x.act}</button>
+        </div>)}
+        {!L.length && <p className="dp-empty"><Ic n="checkc" s={18} />{f === "all" && !own ? "Nothing left to do. Scan again when the books change." : "Nothing here."}</p>}
+        {L.length > 10 && <button className="fx-lnk" onClick={() => setMore(!more)}>{more ? "Show fewer" : `Show all ${L.length}`}</button>}
       </Card>
+      <div className="dp-col">
+        <Card icon="clock" title="Waiting for others">{W.map((w) => <Li key={w.key} b={w.t} r={<button className="fx-btn sm" onClick={() => act(w.panel)}>Open</button>}>{w.sub}</Li>)}{!W.length && <p className="fx-hint">Nobody owes you anything right now.</p>}</Card>
+        <Card icon="trend" title={`${n.pct}% ready`} sub={`${n.done} of ${n.tasks} tasks done`}>{PHASES.map(([name, by], i) => { const ts = T.filter((t) => t.ph === i), d = ts.filter((t) => isDone(s, t.id)).length; return <Li key={name} b={name} r={<span className="dp-pc"><Bar v={ts.length ? (d / ts.length) * 100 : 0} w={84} /></span>}>by {fmt(by)} · {d} of {ts.length}</Li>; })}</Card>
+      </div>
     </div>
   </>;
 }
 
-/* ---- build */
-const DataMap = ({ o }) => <>
-  <Card icon="layers" title="Personal data map" sub="Built from the company's own ledgers. Proprietorships count as individuals: the owner's name, phone and PAN are personal data.">
-    <Table head={["Who", "From Tally", "Personal data", "Purpose", "Basis", "Where it sits"]} rows={o.groups.map((g) => g.map((x, i) => (i ? x : <b key="w">{x}</b>)))} />
-  </Card>
-  <Card icon="users" title="Individuals and proprietors found in the ledgers" sub={plural(o.people.length, "name")}>
-    <Table head={["Name in Tally", "Role", "Type"]} rows={o.people.map((p) => [p.n, p.k, p.kind])} />
-  </Card>
-</>;
+/* ---- people and data */
+function People({ o, s, n, run, open }) {
+  const [tab, setTab] = useState("people"), [q, setQ] = useState(""), [f, setF] = useState(""), [max, setMax] = useState(50);
+  const F = [["", "All", () => true], ["doubt", "To confirm", (p) => p.cls === "doubt"], ["untold", "No notice", (p) => p.cls === "person" && !TOLD.includes(p.notice)], ["agreed", "Agreed to updates", (p) => p.offers === "Agreed"], ["firm", "Companies", (p) => p.cls === "firm"], ["gone", "Not in latest scan", (p) => p.gone]];
+  const base = s.ppl.filter((p) => (f === "gone" ? true : !p.gone)), L = base.filter(F.find(([k]) => k === f)[2]).filter((p) => !q || `${p.n} ${p.k}`.toLowerCase().includes(q.toLowerCase()));
+  return <>
+    <div className="dp-bar2"><Tabs label="View" v={tab} set={setTab} items={[["people", "People", base.filter((p) => p.cls !== "firm").length], ["map", "Data map", o.groups.length], ["biz", "Your business"]]} />
+      {o.own ? <button className="fx-btn sm" onClick={() => open({ p: "import" })}><Ic n="sync" s={14} />Scan a newer file</button> : <span className="fx-hint">Read from {o.tally.ledgers ? `${o.tally.ledgers} ledgers and ` : ""}{num(o.tally.vouchers)} vouchers, books to {fmt(o.asof)}</span>}</div>
+    {tab === "people" && <>
+      {n.doubt > 0 && <Warn act={<button className="fx-btn sm pri" onClick={() => open({ p: "confirm" })}>Confirm</button>}><b>{plural(n.doubt, "party", "parties")} may or may not be a person.</b> They get no notice until you decide.</Warn>}
+      <Card icon="users" title="People in the books" sub="A proprietor counts as a person. Open a name to see what you hold and what was sent." right={<button className="fx-btn pri sm" disabled={n.people === n.told} onClick={() => open({ p: "send", kind: "notice" })}>{n.people === n.told ? "Everyone told" : "Send privacy notice"}</button>}>
+        <div className="dp-filter"><input type="search" placeholder="Search a name" aria-label="Search a name" value={q} onChange={(e) => setQ(e.target.value)} /><div className="dp-chips" role="group" aria-label="Filter">{F.filter(([k, , t]) => !k || s.ppl.some(t)).map(([k, l]) => <button key={k} className="fx-chip" aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>)}</div></div>
+        <Table empty="No one matches." head={["Name", "Role", "Type", "Notice", "Updates", ""]} rows={L.slice(0, max).map((p) => ({ key: p.id, cells: [<button key="n" className="dp-name" onClick={() => open({ p: "person", id: p.id })}>{p.n}</button>, p.k, p.cls === "doubt" ? <Tag key="t" c="warn">To confirm</Tag> : p.kind, p.cls === "person" ? <Tag key="s">{p.notice}</Tag> : null, p.cls === "person" ? <Tag key="o">{p.offers}</Tag> : null, <button key="b" className="fx-btn sm" onClick={() => open({ p: "person", id: p.id })}>Open</button>] }))} />
+        {L.length > max && <button className="fx-lnk" onClick={() => setMax(max + 100)}>Show more ({L.length - max} left)</button>}
+      </Card></>}
+    {tab === "map" && <>
+      <Card icon="layers" title="Personal data map" sub="Whose data you hold, why, and where it sits"><Table head={["Who", "In the books", "Personal data", "Why you use it", "Ground", "Where it sits"]} rows={o.groups.map((g) => g.map((x, i) => (i ? x : <b key="w">{x}</b>)))} /></Card>
+      <Card icon="alert" title="Risks found in the books">{s.risks.map((r) => <div className="dp-li top" key={r.id}><i className={`dp-dot ${r.done ? "ok" : "warn"}`} /><div><b>{r.t}</b><small>{r.w}</small><small><b>{r.done ? "Done" : "Fix"}:</b> {r.done ? `${r.done.proof} · ${r.done.at}` : r.f}</small></div>{r.done ? <Tag c="ok">Done</Tag> : <button className="fx-btn sm" onClick={() => open({ p: "risk", id: r.id })}>Add proof</button>}</div>)}{!s.risks.length && <p className="fx-hint">None found.</p>}</Card></>}
+    {tab === "biz" && <Card icon="sliders" title="What does the business do with personal data?" sub="Your answers decide which controls and tasks apply">{QUESTIONS.map(([k, l]) => <div className="dp-q" key={k}><div><b>{l}</b><small>{o.why[k] || ""}</small></div><button className="dp-sw" role="switch" aria-checked={!!s.A[k]} aria-label={l} onClick={() => run({ t: "answer", k })} /></div>)}</Card>}
+  </>;
+}
 
-const Rcm = ({ s, n, run }) => (
-  <Card icon="table" title="DPDP risk and control matrix" sub={`${n.controls} controls for your answers. Statuses move as tasks are done and tests run; this becomes the privacy section of the company's RCM in FlowIQ Controls.`}>
-    <Table wide head={["Control", "Area", "Risk", "Control activity", "Law", "Type", "Owner", "Frequency", "Evidence", "Status", ""]} rows={controls(s).map((c) => {
-      const st = ctlStatus(s, c);
-      return { key: c.id, cells: [<code key="i">{c.id}</code>, c.area, c.risk, c.ctl, <code key="l">{c.ref}</code>, c.type, c.own, c.freq, c.ev, <Tag key="s" c={stTone[st]}>{st}</Tag>,
-        st === "Implemented" ? <button key="b" className="fx-btn sm" onClick={() => run({ t: "test", id: c.id })}>Test</button> : null] };
-    })} />
-  </Card>
-);
+/* ---- messages */
+function Messages({ o, s, n, open, act }) {
+  const [tab, setTab] = useState("send"), asked = s.ppl.filter((p) => p.offers !== "Not asked" && !p.gone), st = (tab) => s.docs[tab]?.st || "Draft";
+  const jobs = [["notice", "Tell people what you hold and how to reach you. This comes first.", n.people - n.told, "still to be told"], ["consent", "Ask before sending offers or adding anyone to a group. No reply means no.", n.people - asked.filter((p) => p.cls === "person").length, "not asked yet"], ["offer", "Goes only to people who said yes and have not stopped.", n.agreed, "agreed"]];
+  return <>
+    <Tabs label="View" v={tab} set={setTab} items={[["send", "Send"], ["texts", "Notices & policy", docTabs(o, s).length], ["consent", "Consent register", asked.length], ["log", "Sent", s.msgs.length]]} />
+    {tab === "send" && <div className="dp-g3">{jobs.map(([k, t, c, l], i) => <section className="fx-card dp-act" key={k}><h2>{KINDS[k].l}</h2><p>{t}</p><div><b className="num">{c}</b> {l}</div><button className={`fx-btn ${i === 0 && c ? "pri" : ""}`} disabled={!c} onClick={() => open({ p: "send", kind: k })}>{k === "offer" ? "Write an update" : "Prepare message"}</button></section>)}</div>}
+    {tab === "send" && n.failed > 0 && <Warn act={<button className="fx-btn sm pri" onClick={() => open({ p: "send", kind: "notice", who: "failed", ch: "email" })}>Send again</button>}><b>{plural(n.failed, "notice")} could not be delivered.</b> Use email or a printed copy.</Warn>}
+    {tab === "texts" && <Card icon="file" title="Notices and policy" sub="Edit, save a version, approve"><Table head={["Text", "Version", "Status", ""]} rows={docTabs(o, s).map(([k, l]) => [<b key="l">{l}</b>, s.docs[k] ? s.docs[k].v : 1, <Tag key="s">{st(k)}</Tag>, <button key="b" className="fx-btn sm" onClick={() => open({ p: "doc", tab: k })}>{st(k) === "Approved" ? "Open" : "Review"}</button>])} /></Card>}
+    {tab === "consent" && <Card icon="list" title="Consent register" sub="Who agreed to what, when and how" right={<button className="fx-btn sm" disabled={!n.agreed} onClick={() => open({ p: "campaign" })}><Ic n="download" s={14} />Campaign list</button>}><Table empty="Nobody has been asked yet." head={["Name", "Purpose", "Status", "When", "How", ""]} rows={asked.map((p) => ({ key: p.id, cells: [p.n, o.soc ? "Residents' group" : "Product updates", <Tag key="s">{p.offers}</Tag>, p.oAt, p.oBy || "", <button key="b" className="fx-btn sm" onClick={() => open({ p: "person", id: p.id })}>Record a reply</button>] }))} /></Card>}
+    {tab === "log" && <Card icon="chat" title="Messages sent"><Table empty="Nothing sent yet." head={["When", "Message", "By", "To", "Result", "Approved by", ""]} rows={s.msgs.map((m) => { const c = {}; m.to.forEach((t) => { c[t.st] = (c[t.st] || 0) + 1; }); return { key: m.id, cells: [m.at, KINDS[m.kind].l, { whatsapp: "WhatsApp", email: "Email", print: "Print" }[m.ch], people(m.to.length), <span key="r" className="dp-tags">{Object.entries(c).map(([k, v]) => <Tag key={k} c={["Read", "Sent", "Printed"].includes(k) ? "ok" : k === "Failed" ? "bad" : "warn"}>{`${v} ${k.toLowerCase()}`}</Tag>)}{!s.own && m.ch !== "print" && <Tag c="">simulated</Tag>}</span>, m.by, m.own && m.to.some((t) => !["Sent", "Skipped"].includes(t.st)) ? <button key="b" className="fx-btn sm" onClick={() => act({ p: "batch", id: m.id })}>Continue</button> : null] }; })} /></Card>}
+  </>;
+}
 
-const Check = ({ s, run }) => PHASES.map(([name, by], i) => {
-  const ts = tasks(s).filter((t) => t.ph === i), d = ts.filter((t) => s.done[t.id]).length;
-  return (
-    <Card key={name} icon="checkc" title={`${i + 1}. ${name}`} sub={`by ${fmt(by)}`} right={<Tag c={ts.length && d === ts.length ? "ok" : ""}>{d} of {ts.length}</Tag>}>
-      {ts.length ? ts.map((t) => (
-        <label className="dp-li" key={t.id}><input type="checkbox" checked={!!s.done[t.id]} onChange={(e) => run({ t: "task", id: t.id, on: e.target.checked })} />
-          <div><b>{t.t}</b><small>{t.c} · owner {t.own}</small></div>{s.done[t.id] && <Tag c="ok">Done</Tag>}</label>
-      )) : <p className="fx-hint">Nothing in this phase for your answers.</p>}
+/* ---- requests */
+function Requests({ s, n, open }) {
+  const [f, setF] = useState("open"), L = s.dsr.filter((r) => (f === "open" ? r.st !== "Closed" : r.st === "Closed")).sort((a, b) => dueIn(a) - dueIn(b));
+  return <>
+    <div className="dp-bar2"><Tabs label="Show" v={f} set={setF} items={[["open", "Open", n.open], ["closed", "Closed", n.closed]]} /><div className="dp-row"><button className="fx-btn sm" onClick={() => open({ p: "channels" })}>Tell people how to ask</button><button className="fx-btn pri sm" onClick={() => open({ p: "newRequest" })}>Log a request</button></div></div>
+    <Card icon="inbox" title={f === "open" ? "Open requests" : "Closed requests"} sub="People can ask to see, correct or erase their data, stop messages or complain. Reply within 90 days.">
+      <Table empty={f === "open" ? "No open requests." : "None closed yet."} head={["Request", "From", "Came by", f === "open" ? "Reply by" : "Closed", f === "open" ? "Stage" : "Result", ""]} rows={L.map((r) => { const d = dueIn(r); return { key: r.id, cells: [<div key="i"><b>{r.type}</b><small>{r.id}{r.note ? ` · “${r.note}”` : ""}</small></div>, r.who, r.ch, r.st === "Closed" ? r.closed : <Tag key="d" c={d < 0 ? "bad" : d < 30 ? "warn" : ""}>{`${fmt(dueOn(r))} · ${d < 0 ? `${-d} days late` : `${plural(d, "day")} left`}`}</Tag>, r.st === "Closed" ? <Tag key="s" c={r.outcome === "Refused" ? "warn" : "ok"}>{r.outcome}</Tag> : <Tag key="s">{r.st}</Tag>, <button key="b" className="fx-btn sm" onClick={() => open({ p: "request", id: r.id })}>{{ Open: "Verify", "Identity checked": "Prepare reply", "Response ready": "Review reply", Closed: "View" }[r.st]}</button>] }; })} />
     </Card>
-  );
-});
-
-/* ---- notice and consent */
-const FILTERS = [["", "All"], ["pending", "Notice not read"], ["agreed", "Agreed"], ["withdrawn", "Withdrawn"]];
-function Consent({ o, s, n, run, go }) {
-  const [f, setF] = useState("");
-  const L = s.ppl.map((p, i) => ({ ...p, i })).filter((p) => !f || (f === "pending" ? p.notice !== "Read" : f === "agreed" ? p.offers === "Agreed" : p.offers === "Withdrawn"));
-  const offers = (v) => <Tag c={pick(v, ["Agreed"], ["Asked"], ["Withdrawn", "Declined"])}>{v}</Tag>;
-  return <>
-    {!s.int.wa && <NotConnected name="WhatsApp Business API" text="Messages below can't be sent yet." go={go} />}
-    <Hero title={`Every ${o.soc ? "member" : "customer and vendor"} told, every consent recorded, on WhatsApp`} text="One approved template carries the notice and asks for consent with two buttons. Replies update the register; replying STOP withdraws consent at once." side="Consented" big={`${n.agreed} / ${s.ppl.length}`} />
-    <div className="dp-side">
-      <Card icon="users" title="People in the ledgers" right={<button className="fx-btn pri sm" disabled={!s.int.wa || !n.unsent} onClick={() => run({ t: "send" })}>{n.unsent ? `Send notice to ${n.unsent} on WhatsApp` : "Notice sent to everyone"}</button>}>
-        <div className="dp-chips" role="group" aria-label="Show">{FILTERS.map(([k, l]) => <button key={k} className="fx-chip" aria-pressed={f === k} onClick={() => setF(k)}>{l}</button>)}</div>
-        <Table head={["Name in Tally", "Role", "Privacy notice", "Updates (consent)", ""]} rows={L.map((p) => ({ key: p.i, cells: [<div key="n"><b>{p.n}</b><small>{p.kind}</small></div>, p.k, <Tag key="t" c={pick(p.notice, ["Read"], ["Sent", "Delivered"], ["Not sent"])}>{p.notice}</Tag>, <span key="o">{offers(p.offers)}</span>,
-          p.offers === "Agreed" ? <button key="b" className="fx-lnk" onClick={() => run({ t: "stop", i: p.i })}>Simulate STOP</button> : null] }))} />
-      </Card>
-      <div className="dp-col">
-        <Card icon="chat" title="WhatsApp template" sub="privacy_notice_v1">
-          <Wa>{waNotice(o, (s.ppl[0]?.n || "there").replace(/^[A-D]-\d{4} /, ""))}</Wa>
-          <div className="dp-row"><Tag>{o.soc ? "Yes, add me" : "Yes, send updates"}</Tag><Tag>No thanks</Tag></div>
-          <p className="fx-hint">Utility template · {s.int.wa ? "approved by Meta" : "submitted when WhatsApp is connected"} · reply STOP any time to withdraw</p>
-        </Card>
-        <Card icon="list" title="Consent register">
-          <Table head={["Name", "Purpose", "Status"]} rows={s.ppl.filter((p) => p.offers !== "Not asked").map((p) => [p.n, `${o.soc ? "Residents' group" : "Updates"} · notice v1.0`, offers(p.offers)])} />
-        </Card>
-      </div>
-    </div>
   </>;
 }
 
-/* ---- notices and policy */
-function Docs({ o, s, run, askTeam, go }) {
-  const tabs = docTabs(o, s), [t, setT] = useState("cust"), tab = tabs.some(([k]) => k === t) ? t : "cust", [title, parts] = docOf(o, tab);
-  return <>
-    <div className="dp-chips" role="group" aria-label="Document">{tabs.map(([k, l]) => <button key={k} className="fx-chip" aria-pressed={tab === k} onClick={() => setT(k)}>{l}</button>)}</div>
-    <div className="dp-side">
-      <article className="fx-card dp-paper"><small>Draft generated by FlowIQ · legal review required before use · v1.0</small><h2>{title}</h2>{parts.map(([h, x]) => <section key={h}><h3>{h}</h3><p>{x}</p></section>)}</article>
-      <Card icon="checkc" title="Version and approval" sub="Templates are maintained by the FlowIQ team">
-        <div className="dp-li"><div><b>v1.0 · draft</b><small>Generated {fmt(new Date())} from the data map</small></div></div>
-        <div className="dp-li"><div><b>Approval</b><small>{tab === "policy" ? "Directors sign on Zoho Sign" : "Owner approves; counsel reviews"}</small></div></div>
-        <div className="dp-row">
-          {tab === "policy" && (s.polSigned === true ? <Tag c="ok">Signed by the board</Tag> : s.int.zs
-            ? <button className="fx-btn sm pri" disabled={!!s.polSigned} onClick={() => run({ t: "policy" })}>{s.polSigned ? "Waiting for directors" : "Send to directors on Zoho Sign"}</button>
-            : <button className="fx-btn sm pri" onClick={() => go("int")}>Connect Zoho Sign to send</button>)}
-          <button className="fx-btn sm" onClick={askTeam}>Request a wording change</button>
-        </div>
-      </Card>
-    </div>
-  </>;
-}
-
-/* ---- rights requests */
-const STEP = { Open: ["verify", "Verify by WhatsApp OTP", ""], "Identity checked": ["draft", "Prepare response", "pri"], "Response ready": ["close", "Approve & reply", "pri"] };
-const Rights = ({ s, n, run, go }) => <>
-  {!s.int.wa && n.open > 0 && <NotConnected name="WhatsApp Business API" text="Identity checks and replies need it." go={go} />}
-  <div className="dp-kpis"><Kpi l="Open requests" v={n.open} /><Kpi l="Due within 30 days" v={n.due30} c={n.due30 ? "bad" : "ok"} /><Kpi l="Closed" v={n.closed} c="ok" /></div>
-  <Card icon="inbox" title="Rights requests and grievances" sub="Names come from the ledgers of this company; requests are simulated. People can WhatsApp the word PRIVACY, use the website form or email. FlowIQ gathers their data from the CRM, Tally and order systems and drafts the reply; a person approves it. Reply within 90 days (Rule 14(3)).">
-    <Table head={["Request", "From", "Channel", "Type", "Respond by", "Stage", ""]} rows={s.dsr.map((r) => {
-      const d = dueIn(r), b = STEP[r.st];
-      return { key: r.id, cells: [<div key="i"><code>{r.id}</code><small>{r.note}</small></div>, r.who, r.ch, r.type, r.st === "Closed" ? "—" : <Tag key="d" c={d < 30 ? "bad" : "warn"}>{fmt(dueOn(r))} · {d < 0 ? `${plural(-d, "day")} late` : plural(d, "day")}</Tag>,
-        <Tag key="s" c={r.st === "Closed" ? "ok" : "info"}>{r.st}</Tag>, b ? <button key="b" className={`fx-btn sm ${b[2]}`} onClick={() => run({ t: "right", id: r.id, k: b[0] })}>{b[1]}</button> : null] };
-    })} />
-  </Card>
-</>;
-
-/* ---- breach drill */
-function Breach({ o, s, run }) {
+/* ---- breach room */
+const hm = (ms) => { const m = Math.floor(Math.abs(ms) / 6e4); return `${ms < 0 ? "−" : ""}${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+function Breach({ s, run, open }) {
   const b = s.breach, [now, setNow] = useState(() => Date.now());
   useEffect(() => { if (!b || b.closed) return; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, [b?.start, b?.closed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const past = s.past.length > 0 && <Card icon="list" title="Past"><Table head={["Opened", "Type", "What happened", "Result"]} rows={s.past.map((p) => [when(p.start), p.mode === "real" ? "Incident" : "Drill", p.what, p.closed ? (p.late?.length ? `Late: ${p.late.join(", ")}` : "In time") : "Not finished"])} /></Card>;
   if (!b) return <>
-    <Hero title="Practise the 72-hour breach clock before you need it" text={`Scenario for this company: ${o.breach}.`} after={<button className="fx-btn dp-onnavy" onClick={() => run({ t: "drill" })}>Start breach drill</button>} />
-    <Card icon="list" title="Playbook" sub="DPDP s.8(6) and Rule 7">{PLAYBOOK.map((x, i) => <div className="dp-li top" key={x}><span className="dp-no">{i + 1}</span><div>{x}</div></div>)}</Card>
-  </>;
-  const due = new Date(b.start + 72 * 36e5), left = Math.max(0, due - now), h = Math.floor(left / 36e5), m = Math.floor((left % 36e5) / 6e4), steps = drillSteps(o), done = steps.every(([k]) => b.s[k]);
+    <section className="fx-card dp-cta"><div><h2>Is personal data lost, leaked or seen by the wrong person?</h2><p>Open an incident now. FlowIQ runs the clocks, lists who is affected and writes the messages and reports.</p></div><div className="dp-row"><button className="fx-btn dp-red" onClick={() => open({ p: "incident", mode: "real" })}>Report an incident</button><button className="fx-btn" onClick={() => open({ p: "incident", mode: "drill" })}>Practise with a drill</button></div></section>
+    <Card icon="list" title="The six steps" right={s.done["PRV-08-1"] ? <Tag c="ok">Accepted</Tag> : <button className="fx-btn sm" onClick={() => run({ t: "task", id: "PRV-08-1", note: "Steps read and accepted" })}>We accept these steps</button>}>{PLAYBOOK.map((x, i) => <div className="dp-li top" key={x}><span className="dp-no">{i + 1}</span><div>{x}</div></div>)}</Card>{past}</>;
+  const S = steps(s), nextK = S.find(([k]) => !b.s[k])?.[0], done = !nextK, clocks = S.filter((x) => x[3]);
   return <>
-    <Hero title={b.closed ? "Drill complete" : "Breach drill running"} text={`${o.breach} · ${o.affected} affected · started ${new Date(b.start).toLocaleString("en-IN")}`} side="Detailed report to the Board due in"
-      big={b.closed ? "—" : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`} after={<span>by {due.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>} />
-    <div className="dp-side">
-      <Card icon="checkc" title="Steps" right={b.closed ? <button className="fx-btn sm" onClick={() => run({ t: "drill" })}>Run a new drill</button> : null}>
-        {steps.map(([k, t, own]) => <label className="dp-li" key={k}><input type="checkbox" checked={!!b.s[k]} disabled={!!b.closed} onChange={(e) => run({ t: "step", k, on: e.target.checked })} /><div><b>{t}</b><small>{own}{b.s[k] ? ` · done ${b.s[k]}` : ""}</small></div></label>)}
-        {!b.closed && <div className="dp-row"><button className="fx-btn pri" disabled={!done} onClick={() => run({ t: "closeDrill" })}>Close drill and log evidence</button>{!done && <span className="fx-hint">Tick every step first.</span>}</div>}
-      </Card>
-      <Card icon="chat" title="WhatsApp template" sub="breach_alert_v1"><Wa>{waBreach(o, b.start)}</Wa><p className="fx-hint">Pre-approved so it can go out without waiting for Meta approval during an incident. A person approves each send.</p></Card>
-    </div>
+    <section className={`fx-hero dp-hero ${b.mode === "real" ? "real" : ""}`}><div><span className="dp-kind">{b.mode === "real" ? "Incident" : "Practice drill"}{b.closed ? " · closed" : ""}</span><h2>{b.what}</h2><p>{b.data} · {b.who} · aware since {when(b.start)}</p></div>
+      <div className="dp-clocks">{clocks.map(([k, t, , h]) => { const left = b.start + h * 36e5 - (b.s[k]?.ms ?? now); return <div key={k}><span>{t}</span><b className={`num ${left < 0 ? "late" : ""}`}>{b.s[k] ? (left < 0 ? "Late" : "In time") : hm(left)}</b><small>{b.s[k] ? `filed ${b.s[k].at}` : `${left < 0 ? "was due" : "left, by"} ${when(b.start + h * 36e5)}`}</small></div>; })}</div></section>
+    <Card icon="checkc" title="Steps" right={b.closed ? <button className="fx-btn sm" onClick={() => open({ p: "incident", mode: "drill" })}>Start a new one</button> : <button className={`fx-btn sm ${done ? "pri" : ""}`} disabled={!done} onClick={() => run({ t: "closeBreach" })}>{b.mode === "real" ? "Close incident" : "Close drill"}</button>}>
+      {S.map(([k, t, own], i) => { const d = b.s[k], msg = k === "people" && !(s.own && b.mode === "drill"); return <div className="dp-li" key={k}><span className={`dp-no ${d ? "ok" : ""}`}>{d ? <Ic n="check" s={14} /> : i + 1}</span><div><b>{t}</b><small>{d ? `${d.note} · ${d.at} · ${d.by}` : own}</small></div>{!b.closed && <div className="dp-two">{msg && d && <button className="fx-lnk" onClick={() => open({ p: "send", kind: "breach" })}>Send again</button>}{!d && <button className={`fx-btn sm ${k === nextK ? "pri" : ""}`} onClick={() => open(msg ? { p: "send", kind: "breach" } : { p: "step", k })}>{msg ? "Write message" : ["certin", "board1", "board2"].includes(k) ? "Get report text" : "Record"}</button>}{msg && !d && s.own && <button className="fx-lnk" onClick={() => open({ p: "step", k })}>Told another way</button>}</div>}</div>; })}
+    </Card>{past}</>;
+}
+
+/* ---- vendors */
+function Vendors({ o, s, open }) {
+  const done = s.env.filter((v) => v.st === "Completed").length;
+  return <Card icon="wallet" title="Vendors that handle personal data" sub={`${done} of ${s.env.length} agreements signed. You stay responsible for what they do with it.${o.key === "aanya" ? " Amazon is not listed: it decides how it uses buyer data, so it is not your processor." : ""}`} right={<button className="fx-btn sm" onClick={() => open({ p: "newVendor" })}>Add vendor</button>}>
+    <Table empty="No vendor found. Add anyone outside who sees personal data, such as a courier, payroll or software vendor." head={["Vendor", "Personal data", "Risk", "Agreement", "Renew by", ""]} rows={s.env.map((v) => ({ key: v.id, cells: [<div key="n"><b>{v.n}</b><small>{v.p}</small></div>, v.g, <Tag key="r">{risk(v)}</Tag>, <Tag key="s">{v.st}</Tag>, v.renew ? fmt(v.renew) : "", <button key="b" className="fx-btn sm" onClick={() => open({ p: "vendor", id: v.id })}>{v.st === "Draft" ? (VQ.every(([k]) => v.q[k] !== undefined) ? "Send agreement" : "Check") : v.st === "Completed" ? "Open" : "Remind"}</button>] }))} />
+  </Card>;
+}
+
+/* ---- controls and proof */
+function Controls({ s, o, n, open }) {
+  const [tab, setTab] = useState("controls"), [q, setQ] = useState(""), E = s.ev.filter((e) => !q || `${e.ctl} ${e.item} ${e.src}`.toLowerCase().includes(q.toLowerCase()));
+  return <>
+    <Tabs label="View" v={tab} set={setTab} items={[["controls", "Controls", n.controls], ["proof", "Evidence log", s.ev.length], ["files", "Files", s.files.length], ["keep", "How long to keep"]]} />
+    {tab === "controls" && <Card icon="shield" title="Controls" sub="Finish the tasks, then test that it works"><Table head={["Control", "What we do", "Owner", "Tasks", "Status", ""]} rows={controls(s).map((c) => { const T = tasks(s).filter((t) => t.c === c.id), st = ctlStatus(s, c), ready = ["Ready to test", "Failed test"].includes(st) && c.id !== "PRV-08"; return { key: c.id, cells: [<div key="n"><b>{c.area}</b><small>{c.id} · {c.ref}</small></div>, c.ctl, c.own, `${T.filter((t) => isDone(s, t.id)).length} of ${T.length}`, <Tag key="s">{st}</Tag>, <button key="b" className="fx-btn sm" onClick={() => open(ready ? { p: "test", id: c.id } : { p: "control", id: c.id })}>{ready ? "Run test" : "Open"}</button>] }; })} /></Card>}
+    {tab === "proof" && <Card icon="list" title="Evidence log" sub="Written by FlowIQ as you work. Entries cannot be edited." right={<button className="fx-btn sm" onClick={() => saveText(`${safe(plainName(o))}_evidence.csv`, toCSV(report("evidence", s, o)), "text/csv")}><Ic n="download" s={14} />CSV</button>}><div className="dp-filter"><input type="search" placeholder="Search the log" aria-label="Search the log" value={q} onChange={(e) => setQ(e.target.value)} /></div><Table empty="No match." head={["When", "Control", "What happened", "Source", "Mark"]} rows={E.slice(0, 200).map((e, i) => ({ key: i, cells: [e.at, e.ctl, e.item, e.src, <code key="h">{e.h}</code>] }))} /></Card>}
+    {tab === "files" && <Card icon="file" title="Files filed as proof" sub="FlowIQ keeps the name and fingerprint. The files stay with you."><Table empty="Attach files when you finish a task or a test." head={["File", "Control", "Size", "Filed", "SHA-256"]} rows={s.files.map((f, i) => ({ key: i, cells: [<b key="n">{f.name}</b>, f.ctl, `${Math.max(1, Math.round(f.size / 1024))} KB`, f.at, <code key="h" title={f.sha}>{f.sha.slice(0, 16)}…</code>] }))} /></Card>}
+    {tab === "keep" && <Card icon="clock" title="How long to keep data" sub={s.retain ? `Approved ${s.retain.at} by ${s.retain.by}` : "Not approved yet"} right={<button className="fx-btn sm pri" onClick={() => open({ p: "retain" })}>{s.retain ? "Change" : "Review and approve"}</button>}><Table empty="Review the suggested periods and approve them." head={["Data", "Keep for", "Why"]} rows={(s.retain?.rows || []).map((r) => [<b key="l">{r.l}</b>, r.keep, r.why])} /></Card>}
   </>;
 }
 
-/* ---- processors, evidence, connections */
-const Vendors = ({ o, s, run, go }) => <>
-  {!s.int.zs && <NotConnected name="Zoho Sign" text="Agreements can't be sent yet." go={go} />}
-  <Card icon="wallet" title="Processor agreements on Zoho Sign" sub={`Each agreement covers purpose, security, breach notice to us within 24 hours, sub-processors and deletion at contract end (s.8(2)). Status updates arrive from Zoho Sign webhooks; the completion certificate is filed as evidence.${o.key === "aanya" ? " Amazon is not listed: it decides how buyer data is used, so it is a separate data fiduciary, not a processor." : ""}`}>
-    <Table head={["Vendor (from Tally)", "Role", "Personal data they handle", "Envelope", "Status", ""]} rows={s.env.map((v) => ({ key: v.id, cells: [<b key="n">{v.n}</b>, v.p, v.g, <code key="e">{v.id}</code>, <Tag key="s" c={pick(v.st, ["Completed"], ["Sent", "Viewed"], [])}>{v.st}</Tag>,
-      v.st === "Draft" ? <button key="b" className="fx-btn sm" disabled={!s.int.zs} onClick={() => run({ t: "sign", id: v.id })}>Send for signature</button> : <span key="w" className="fx-hint">{v.st === "Completed" ? "certificate filed" : "waiting for signer"}</span>] }))} />
-  </Card>
-</>;
-const Evidence = ({ s }) => (
-  <Card icon="shield" title="Evidence log" sub="Every action leaves evidence linked to its control: the same trail auditors see in FlowIQ Controls." right={<Tag>{plural(s.ev.length, "record")}</Tag>}>
-    <Table head={["When", "Control", "Evidence", "Source", "Fingerprint"]} rows={s.ev.map((e, i) => ({ key: s.ev.length - i, cells: [e.at, <code key="c">{e.ctl}</code>, e.item, e.src, <code key="h">{e.h}</code>] }))} />
-  </Card>
-);
-const Li = ({ b, children, r }) => <div className="dp-li"><div><b>{b}</b><small>{children}</small></div>{r}</div>;
-const Int = ({ o, s, run }) => <>
-  <div className="dp-g2">
-    <Card icon="chat" title="WhatsApp Business API" sub="Key stays in the vault on the company's own FlowIQ server">
-      <Li b="Status" r={s.int.wa ? <Tag c="ok">Connected</Tag> : <button className="fx-btn sm pri" onClick={() => run({ t: "connectWa" })}>Connect</button>}>{s.int.wa ? `Connected · ${shortName(o)} WhatsApp Business account` : "Not connected"}</Li>
-      <Li b="Provider">Meta Cloud API or your BSP (e.g. SmartPing) · your own WhatsApp Business account</Li>
-      <Li b="Used for">Privacy notice and consent buttons · STOP / PRIVACY keywords · identity OTP for requests · breach alerts · replies to requests</Li>
-      <h3 className="dp-h3">Templates</h3>
-      <Table head={["Template", "Category", "Status"]} rows={WA_TEMPLATES.map(([t, c]) => [<code key="t">{t}</code>, c, <Tag key="s" c={s.int.wa ? "ok" : ""}>{s.int.wa ? "Approved" : "Not submitted"}</Tag>])} />
-    </Card>
-    <Card icon="file" title="Zoho Sign" sub="Agreements and approvals that need a signature">
-      <Li b="Status" r={s.int.zs ? <Tag c="ok">Connected</Tag> : <button className="fx-btn sm pri" onClick={() => run({ t: "connectZs" })}>Connect</button>}>{s.int.zs ? "Connected · OAuth with the company's Zoho account (zoho.in)" : "Not connected"}</Li>
-      <Li b="Used for">Data-processing agreements · board approval of the privacy policy · signed consents where a signature is needed</Li>
-      <Li b="Webhooks">Sent, viewed, signed, declined, completed → envelope status + completion certificate to evidence</Li>
-      <h3 className="dp-h3">Templates</h3>
-      <Table head={["Template", "Signers"]} rows={[["Data-processing agreement v1", "Vendor + company"], ["Privacy policy approval", "Directors"]]} />
-    </Card>
-  </div>
-  <Card icon="sync" title="Integration events" sub="Webhook events received on this server; no message content is sent to FlowIQ.">
-    <Table head={["When", "Source", "Event", "Detail"]} rows={s.hooks.slice(0, 30).map((h, i) => ({ key: s.hooks.length - i, cells: [h.at, h.src, <code key="e">{h.ev}</code>, h.detail] }))} />
-  </Card>
-</>;
+/* ---- reports */
+function Reports({ o, s, n, act, user }) {
+  const [k, setK] = useState("summary"), R = k === "summary" ? null : report(k, s, o), A = advice(s, o), q = queue(s, o), bad = controls(s).filter((c) => ctlStatus(s, c) === "Failed test");
+  return <>
+    <div className="dp-bar2 dp-noprint"><label className="dp-pick"><span>Report</span><select value={k} onChange={(e) => setK(e.target.value)}>{REPORTS.map(([x, l]) => <option key={x} value={x}>{l}</option>)}</select></label><div className="dp-row">{R && <button className="fx-btn sm" onClick={() => saveText(`${safe(plainName(o))}_${k}.csv`, toCSV(R), "text/csv")}><Ic n="download" s={14} />Download CSV</button>}<button className="fx-btn pri sm" onClick={() => window.print()}>Print or save as PDF</button></div></div>
+    <article className="fx-card dp-paper dp-print"><small>{plainName(o)} · {fmt(new Date())} · prepared by {user.name}{s.own ? "" : " · sample data, sends are simulated"}</small><h2>{REPORTS.find(([x]) => x === k)[1]}</h2>
+      {R ? <Table wide={R.head.length > 6} empty="Nothing to report." head={R.head} rows={R.rows} /> : <>
+        <p className="dp-lead">{plainName(o)} is {n.pct}% ready, with {plural(daysLeft(), "day")} left until the main DPDP duties start on 13 May 2027. {q.filter((x) => x.in < 0).length ? `${plural(q.filter((x) => x.in < 0).length, "item")} overdue.` : "Nothing is overdue."}</p>
+        <Facts rows={[["People told what you hold", `${n.told} of ${n.people}`], ["Agreed to updates", n.agreed], ["Requests", `${n.open} open, ${n.closed} closed${n.due30 ? `, ${n.due30} due within 30 days` : ""}`], ["Vendor agreements", `${s.env.length - n.unsigned} of ${s.env.length} signed`], ["Controls proven by a test", `${n.proven} of ${n.controls}`], ["Breach drill", s.run["PRV-08"] ? `${s.run["PRV-08"].res === "Pass" ? "Passed" : "Not passed"} ${s.run["PRV-08"].at}` : "Not done"]]} />
+        <h3>What to do first</h3><ol className="dp-adv">{A.map((x) => <li key={x.t}><div><b>{x.t}</b><span>{x.why}</span></div><button className="fx-btn sm dp-noprint" onClick={() => act(x.panel)}>Do it</button></li>)}{!A.length && <li><div><b>Keep going</b><span>Test each control and scan the books every month.</span></div></li>}</ol>
+        {bad.length > 0 && <><h3>Controls that failed a test</h3><ul>{bad.map((c) => <li key={c.id}>{c.area} ({c.id}): {s.run[c.id].note}</li>)}</ul></>}
+        <h3>Penalties the law allows</h3><p>Up to ₹250 crore for weak security, up to ₹200 crore for not reporting a breach or failing children&apos;s duties, and up to ₹50 crore for other failures.</p></>}
+    </article>
+  </>;
+}
 
-export const PAGES = { all: All, setup: Setup, home: Home, map: DataMap, rcm: Rcm, check: Check, consent: Consent, docs: Docs, rights: Rights, breach: Breach, vendors: Vendors, evidence: Evidence, int: Int };
+/* ---- settings */
+function Settings({ o, s, open, backup, restore, reset, forget }) {
+  return <div className="dp-g2">
+    <div className="dp-col">
+      <Card icon="chat" title="Privacy contact" sub="Used in every notice, reply and report" right={<button className={`fx-btn sm ${s.info.saved ? "" : "pri"}`} onClick={() => open({ p: "contact" })}>{s.info.saved ? "Change" : "Add"}</button>}><Facts rows={[["Name", s.info.name || "Not set"], ["Email", s.info.email || "Not set"], ["WhatsApp", s.info.wa || "Not set"], ["Notice link", s.info.web || "Not set"]]} /></Card>
+      <Card icon="sync" title="How messages go out">{s.own ? <><Li b="WhatsApp and email" r={<Tag c="ok">Ready</Tag>}>FlowIQ opens each message in your own WhatsApp or mail. You press send.</Li><Li b="Signatures" r={<Tag c="ok">Ready</Tag>}>Download the agreement, get it signed and attach the signed copy.</Li><Li b="Automatic sending" r={<Tag c="">Not available yet</Tag>}>Needs your WhatsApp Business and Zoho Sign accounts and a server to hold the keys.</Li></>
+        : <><Li b="WhatsApp (simulated)" r={<button className="fx-btn sm" onClick={() => open({ p: "connect", k: "wa" })}>{s.int.wa ? "Connected" : "Connect"}</button>}>Notices, consent, identity codes, breach alerts</Li><Li b="Zoho Sign (simulated)" r={<button className="fx-btn sm" onClick={() => open({ p: "connect", k: "zs" })}>{s.int.zs ? "Connected" : "Connect"}</button>}>Vendor agreements and the privacy policy</Li><h3 className="dp-h3">WhatsApp templates</h3><Table head={["Template", "Meta category", "Status"]} rows={WA_TEMPLATES.map(([t, c]) => [<code key="t">{t}</code>, c, <Tag key="s" c={s.int.wa ? "ok" : ""}>{s.int.wa ? "Approved" : "Not submitted"}</Tag>])} /></>}</Card>
+    </div>
+    <div className="dp-col">
+      <Card icon="db" title="Your work" sub="Saved only in this browser, on this device"><Li b="Back up" r={<button className="fx-btn sm" onClick={backup}><Ic n="download" s={14} />Download</button>}>{s.own ? "The file holds names, phones and emails. Keep it safe." : "Take your progress to another device."}</Li><Li b="Restore" r={<label className="fx-btn sm">Choose file<input type="file" accept=".json" className="dp-sr" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restore(f); }} /></label>}>From a FlowIQ Privacy backup of this company</Li><Li b="Start again" r={<button className="fx-btn sm" onClick={reset}>Start again</button>}>Clears the work for {shortName(o)} and keeps the scan</Li>{o.own && <Li b="Delete this company" r={<button className="fx-btn sm dp-redl" onClick={forget}>Delete</button>}>Removes the names and all work from this browser</Li>}</Card>
+      <Card icon="sync" title="Recent activity" sub={s.own ? undefined : "Simulated events"}><Table empty="Nothing yet." head={["When", "Source", "Detail"]} rows={(s.own ? s.ev.map((e) => ({ at: e.at, src: e.src, detail: e.item })) : s.hooks.map((h) => ({ ...h, detail: `${h.detail} (${h.ev.split(".").pop()})` }))).slice(0, 12).map((h, i) => ({ key: i, cells: [h.at, h.src, h.detail] }))} /></Card>
+    </div>
+  </div>;
+}
+
+export const PAGES = { all: All, next: Next, people: People, messages: Messages, requests: Requests, breach: Breach, vendors: Vendors, controls: Controls, reports: Reports, settings: Settings };
