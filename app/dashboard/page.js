@@ -15,6 +15,7 @@ import Analytics from "@/components/fx/fin/Analytics";
 import Health, { Insights } from "@/components/fx/fin/Health";
 import { Reports, Settings, RC_TABS, ST_TABS } from "@/components/fx/fin/Centre";
 import { downloadCSV } from "@/components/fx/fin/kit";
+import { BIZ, FIN } from "@/lib/cfo";
 import { DEFAULT_THRESHOLDS, exposure, finModel, fmtDate, insights, kpis, toCSV } from "@/lib/fin";
 import { AREA_ICON, Ic, Tip, areaOf, hueOfArea } from "@/components/fx/ui";
 import Launcher from "@/components/ws/Launcher";
@@ -71,6 +72,7 @@ function Dashboard() {
   const [area, setArea] = useState(null);    // Action Hub area, for companies running more than nine use cases
   const [dlOpen, setDlOpen] = useState(false);
   const [emails, setEmails] = useState(0);
+  const [bizMetric, setBizMetric] = useState("");  // impact page opened on one outcome (from a signal)
   const demo = user?.token === "demo";
 
   // ---- who is this? (saved session from the welcome form, or ?demo=1)
@@ -249,6 +251,8 @@ function Dashboard() {
   const goArea = (id, u) => { if (!allowed(nav, role, "area", "", id)) return denied(); setView("area"); setArea(id); setAreaUc(u ?? null); if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" }); };
   const goView = (v) => { if (!allowed(nav, role, v, "", null)) return denied(); setView(v); setSec(""); if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" }); };
   const pickUc = (uc) => goHub("todo", areaOf(uc), uc);
+  const goBiz = (m) => { setBizMetric(m || ""); goView("impact"); };
+  const live = () => ({ F: FIN(co, state, now, base, books), Bz: BIZ(state, list), company: seedMeta.company, co });
   const onHeroGo = (k) => { if (k === "overview" || k === "impact") { goView(k); return; } goHub(k); };
   const downloads = companyMeta(co).downloads;
   const setCfg = (c) => { setCfgS(c); try { localStorage.setItem(`flowiq:fincfg:${user.id}`, JSON.stringify(c)); } catch {} say("Watch levels saved."); };
@@ -289,9 +293,9 @@ function Dashboard() {
   const initials = (user.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const openN = K.total - K.done;
   const TITLES = { exec: "Executive overview", fa: { revenue: "Revenue analytics", profit: "Profitability analysis", expense: "Cost and expense analysis", cash: "Cash flow and forecasting", wc: "Working capital intelligence" }[sec || "revenue"], health: "Financial health", insights: "Management insights",
-    reports: (RC_TABS.find((t) => t[0] === sec) || RC_TABS[0])[1], settings: (ST_TABS.find((t) => t[0] === sec) || ST_TABS[0])[1], overview: "Process overview" };
+    reports: (RC_TABS.find((t) => t[0] === sec) || RC_TABS[0])[1], settings: (ST_TABS.find((t) => t[0] === sec) || ST_TABS[0])[1], overview: "Financial overview" };
   const SUBS = { exec: "CFO view from the books", fa: "from the trial balance rebuilt from Tally", health: "diagnostics with their formulas", insights: "findings from the figures, with evidence",
-    reports: "report library", settings: "settings", overview: "where the money stands in the process checks" };
+    reports: "report library", settings: "settings", overview: here?.go?.[1] === "checks" ? "what FlowIQ found, by process" : "where the money stands, and what needs attention" };
   const fin = ["exec", "fa", "health", "insights", "reports", "settings"].includes(view);
   const sections = nav.map((n) => ({ id: `nav:${n.id}`, label: n.label, icon: n.icon }))
     .concat(allowed(nav, role, "area", "", "-") ? (AREAS || []).map(([id, label]) => ({ id: "area:" + id, label, icon: AREA_ICON[id] || "grid" })) : []);
@@ -361,7 +365,7 @@ function Dashboard() {
         </div></header>
 
         <main className="fx-wrap">
-          {!fin && view !== "area" && view !== "soon" && <Hero state={state} now={now} base={base} proj={proj} flash={flash} showFlow={view === "hub"} onGo={onHeroGo} scope={view === "hub" ? { area, uc: hubUc } : {}} />}
+          {view === "hub" && <Hero state={state} now={now} base={base} proj={proj} flash={flash} showFlow={view === "hub"} onGo={onHeroGo} scope={view === "hub" ? { area, uc: hubUc } : {}} />}
           {view === "soon" && here ? (
             <Soon item={here} onBack={() => openItem(landingFor(pick.ws, role))} backLabel={landingFor(pick.ws, role).label} />
           ) : view === "exec" ? (
@@ -375,7 +379,7 @@ function Dashboard() {
           ) : view === "insights" ? (
             <Insights M={M} ins={ins} focus={sec} go={go} onCreate={createAction} created={created} period={period} setPeriod={setPeriod} sync={sync} />
           ) : view === "reports" ? (
-            <Reports M={M} tab={sec || "statements"} setTab={(t) => go("reports", t)} co={co} downloads={downloads} go={go} findings={list} approved={state.approved} ins={ins} company={seedMeta.company.replace(/\W+/g, "_")} />
+            <Reports live={live} say={say} M={M} tab={sec || "statements"} setTab={(t) => go("reports", t)} co={co} downloads={downloads} go={go} findings={list} approved={state.approved} ins={ins} company={seedMeta.company.replace(/\W+/g, "_")} />
           ) : view === "settings" ? (
             <Settings M={M} tab={sec || "sources"} setTab={(t) => go("settings", t)} sync={sync} user={user} cfg={cfg} setCfg={setCfg} demo={demo} onSignOut={() => { localStorage.removeItem("flowiq:user"); router.replace("/"); }} />
           ) : view === "hub" ? (
@@ -384,9 +388,9 @@ function Dashboard() {
           ) : view === "area" ? (
             <Area key={area} state={state} list={list} now={now} base={base} area={area} uc={areaUc} setUc={setAreaUc} onHub={(u) => goHub("todo", areaOf(u), u)} />
           ) : view === "impact" ? (
-            <Impact state={state} now={now} base={base} proj={proj} list={list} co={co} downloads={downloads} emails={emails} onOpen={(f) => setOpen(f)} />
+            <Impact key={`${co}:${bizMetric}`} books={books} metric0={bizMetric} say={say} state={state} now={now} base={base} proj={proj} list={list} co={co} downloads={downloads} emails={emails} onOpen={(f) => setOpen(f)} />
           ) : (
-            <Board state={state} now={now} base={base} proj={proj} onOpen={(f) => setOpen(f)} onEdit={editAmount} onUndo={undo}
+            <Board books={books} checks={here?.go?.[1] === "checks"} co={co} list={list} onBiz={goBiz} say={say} state={state} now={now} base={base} proj={proj} onOpen={(f) => setOpen(f)} onEdit={editAmount} onUndo={undo}
               onPickArea={(id) => goArea(id)} onPickUc={pickUc} onSeeAll={() => goHub("todo")} />
           )}
           <p className="fx-legal">Live data from Tally through FlowIQ Automation. Emails go only to your own address{user.email ? ` (${user.email})` : ""}.</p>

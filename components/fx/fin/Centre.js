@@ -5,6 +5,7 @@ import { Ic, tip } from "../ui";
 import { DEFAULT_THRESHOLDS, METHOD, fmtDate, short, statementRows, toCSV } from "@/lib/fin";
 import { reportUrl } from "@/lib/companies";
 import { Card, Empty, Stmt, downloadCSV } from "./kit";
+import { ExportBtn } from "../Board";
 
 export const RC_TABS = [["statements", "Financial statements", "table"], ["mis", "MIS reports", "file"], ["actionable", "Actionable reports", "report"], ["impact", "Impact reports", "trend"], ["builder", "Report builder", "sliders"]];
 export const ST_TABS = [["sources", "Data sources", "db"], ["sync", "Synchronisation status", "sync"], ["config", "Financial configuration", "cog"], ["access", "User and access", "users"]];
@@ -27,7 +28,8 @@ function DlList({ co, items, empty }) {
   );
 }
 
-export function Reports({ M, tab, setTab, co, downloads, go, findings, approved, ins, company }) {
+export function Reports({ M, tab, setTab, co, downloads, go, findings, approved, ins, company, live, say }) {
+  const pack = (kind) => <><ExportBtn kind={kind} fmt="pdf" args={live} onDone={say}>PDF</ExportBtn><ExportBtn kind={kind} fmt="xlsx" args={live} onDone={say}>Excel</ExportBtn></>;
   const g = (re) => downloads.filter((d) => re.test(d.group || d.title));
   const P = M.pl;
   const stamp = (M.asOf || "").replace(/-/g, "");
@@ -44,7 +46,9 @@ export function Reports({ M, tab, setTab, co, downloads, go, findings, approved,
   return (
     <div className="fx-fi">
       <Tabs tabs={RC_TABS} tab={tab} setTab={setTab} />
+      {tab === "impact" && <Card icon="trend" title="Business impact report" sub="What your approved actions achieved, with the evidence" right={pack("biz")}><p className="fx-hint">Built now from your approvals.</p></Card>}
       {tab === "statements" ? <>
+        <Card icon="grid" title="Financial overview report" sub="Revenue, profit, cash, working capital and receivables, with what needs attention" right={pack("fin")}><p className="fx-hint">Built now from the same figures as the dashboard.</p></Card>
         {M.available ? <div className="fx-g2">
           <Card icon="table" title="Profit and loss statement" sub={`${fmtDate(M.from)} to ${fmtDate(M.to)}`} right={<button className="fx-btn sm" onClick={() => downloadCSV(`${company}_PL_${stamp}.csv`, exports[0].csv())}><Ic n="download" s={14} />CSV</button>}>
             <Stmt rows={statementRows(M).slice(1).map((r) => ({ l: r[0], v: r[1], cls: /profit|EBITDA|Cost of sales/.test(r[0]) ? "tot" : "" }))} pctOf={P.revenue} />
