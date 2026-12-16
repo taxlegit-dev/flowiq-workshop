@@ -7,6 +7,7 @@
 
 - **Products and roles:** the first visit asks for a product (Virtual CFO, Business Intelligence, AOA & RWA, CPA & Advisory, Internal Audit) and a role. Menus, roles and planned pages are defined in `lib/workspaces.js`. Only the owner and finance manager roles can approve. The role switch is for demonstration; it is not a login.
 - **Financial overview and Business impact:** `lib/cfo.js` builds both pages and their PDF / Excel exports (`lib/cfoExport.js`) from the same books as the financial statements. `npm test` checks that they agree.
+- **FlowIQ Privacy – DPDP Execution:** a product of its own, without roles for now (`STANDALONE` in `lib/workspaces.js`). Screens: `components/dpdp/`. Rules, texts and actions: `lib/dpdp/model.js`. Company data: `lib/dpdp/companies.json`. Records stay in the browser (`flowiq:dpdp:<user>`); WhatsApp, Zoho Sign and requests are simulated.
 - **Ledger-level data:** `lib/companies/books/<company>.json` holds statements, balances and check status for the same books date. `npm test` checks it against the dashboard figures.
 
 **Each user is isolated.** Every registration gets its own user ID and its own dashboard. Edited values, approvals and charts are stored only in that user's browser, under that ID, so nothing is shared between users. Two people registering on the same laptop also get separate dashboards; use **Sign out** between them. Emails go only to the address the user registered with, which is guaranteed by a signed session token. Each user can send up to 15 emails.

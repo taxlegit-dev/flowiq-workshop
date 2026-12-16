@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AREAS, UC, compute, findingsOf, freshState, inr, projected, seedFull, seedMeta, selectCompany, LB } from "@/lib/engine";
@@ -20,9 +21,11 @@ import { DEFAULT_THRESHOLDS, exposure, finModel, fmtDate, insights, kpis, toCSV 
 import { AREA_ICON, Ic, Tip, areaOf, hueOfArea } from "@/components/fx/ui";
 import Launcher from "@/components/ws/Launcher";
 import Soon from "@/components/ws/Soon";
-import { ROLES, WORKSPACES, allowed, canApprove, itemFor, landingFor, navFor, validPick } from "@/lib/workspaces";
+import { PRODUCTS, ROLES, WORKSPACES, allowed, canApprove, isStandalone, itemFor, landingFor, navFor, validPick } from "@/lib/workspaces";
 import "./fx.css";
 import "./ws.css";
+
+const Dpdp = dynamic(() => import("@/components/dpdp/Dpdp"), { ssr: false });   // loaded only when the product is opened
 
 const days = (n) => `${Number(n).toFixed(1)} days`;
 const MAX_EMAILS = 15;
@@ -109,7 +112,7 @@ function Dashboard() {
     const pk = { ws, role };
     try { localStorage.setItem(`flowiq:workspace:${user.id}`, JSON.stringify(pk)); } catch {}
     setPick(pk); setChoosing(false); setOpen(null);
-    switchCompany(WORKSPACES[ws].cos.includes(co) ? co : WORKSPACES[ws].cos[0], pk);
+    switchCompany(PRODUCTS[ws].cos.includes(co) ? co : PRODUCTS[ws].cos[0], pk);
   }
   async function switchCompany(k, first) {
     const { key: kk, data, books: bk } = await loadCompany(k);
@@ -119,7 +122,7 @@ function Dashboard() {
     setOpen(null); setDlOpen(false); setToast(""); setFlash({});
     setState(readState(kk)); setCo(kk); setBooks(bk); setPeriod("ytd");
     const pk = first || pick;
-    if (pk) {
+    if (pk && !isStandalone(pk.ws)) {
       const nav = navFor(pk.ws, pk.role), land = landingFor(pk.ws, pk.role);
       const h = first && first.deep && typeof window !== "undefined" ? window.location.hash.slice(1).split("/") : [];
       if (h[0] && VIEWS.includes(h[0]) && allowed(nav, pk.role, h[0], h[1] || "", h[0] === "area" ? h[1] : null)) { setView(h[0]); setSec(h[0] === "area" ? "" : h[1] || ""); if (h[0] === "area") setArea(h[1] || null); }
@@ -133,7 +136,7 @@ function Dashboard() {
     let k = DEFAULT_COMPANY, w = null;
     try { k = localStorage.getItem(`flowiq:company:${user.id}`) || DEFAULT_COMPANY; } catch {}
     try { const x = JSON.parse(localStorage.getItem(`flowiq:workspace:${user.id}`) || "null"); if (validPick(x)) w = x; } catch {}
-    if (w && !WORKSPACES[w.ws].cos.includes(k)) k = WORKSPACES[w.ws].cos[0];
+    if (w && !PRODUCTS[w.ws].cos.includes(k)) k = PRODUCTS[w.ws].cos[0];
     setPick(w);
     try { setEmails(Number(localStorage.getItem(`flowiq:emails:${user.id}`)) || 0); } catch {}
     try { const c = JSON.parse(localStorage.getItem(`flowiq:fincfg:${user.id}`) || "null"); if (c) setCfgS({ ...DEFAULT_THRESHOLDS, ...c }); } catch {}
@@ -142,6 +145,7 @@ function Dashboard() {
   // Save only to the company the state belongs to, so switching never mixes records.
   useEffect(() => { if (user && state?.co) try { localStorage.setItem(stateKey(state.co), JSON.stringify(state)); } catch {} }, [user, state]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const signOut = () => { localStorage.removeItem("flowiq:user"); router.replace("/"); };
   const toastTimer = useRef(null);
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 4200); };
 
@@ -151,14 +155,15 @@ function Dashboard() {
   const proj = useMemo(() => state && projected(state), [state]);
   const M = useMemo(() => (co && state?.co === co ? finModel(seedFull) : null), [co, state?.co]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    const on = () => { const h = window.location.hash.slice(1).split("/"); if (!VIEWS.includes(h[0]) || !pick || !allowed(navFor(pick.ws, pick.role), pick.role, h[0], h[1] || "", h[0] === "area" ? h[1] : null)) return; setView(h[0]); if (h[0] === "area") setArea(h[1] || null); else setSec(h[1] || ""); };
+    const on = () => { const h = window.location.hash.slice(1).split("/"); if (!VIEWS.includes(h[0]) || !pick || isStandalone(pick.ws) || !allowed(navFor(pick.ws, pick.role), pick.role, h[0], h[1] || "", h[0] === "area" ? h[1] : null)) return; setView(h[0]); if (h[0] === "area") setArea(h[1] || null); else setSec(h[1] || ""); };
     window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on);
   }, [pick]);
   // Deep links: #exec, #fa/cash, #hub, #area/rec, #reports/mis, #settings/sync ...
-  useEffect(() => { if (!state || !pick || choosing) return; const h = `#${view}${view === "area" ? `/${area || ""}` : sec ? `/${sec}` : ""}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [view, sec, area, state, pick, choosing]);
+  useEffect(() => { if (!state || !pick || choosing || isStandalone(pick.ws)) return; const h = `#${view}${view === "area" ? `/${area || ""}` : sec ? `/${sec}` : ""}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [view, sec, area, state, pick, choosing]);
 
   if (!state || !now || state.co !== co || !M || pick === undefined) return null;
   if (!pick || choosing) return <Launcher current={pick} userName={user.name} onOpen={openWorkspace} onClose={() => setChoosing(false)} />;
+  if (isStandalone(pick.ws)) return <Dpdp user={user} demo={demo} company={co} onCompany={(k) => switchCompany(k)} onSwitch={() => setChoosing(true)} onSignOut={signOut} />;
 
   const W = WORKSPACES[pick.ws], role = pick.role, nav = navFor(pick.ws, role), here = itemFor(nav, view, sec, area);
   const may = canApprove(role);
