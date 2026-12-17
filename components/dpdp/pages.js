@@ -5,6 +5,7 @@ import { Ic } from "../fx/ui";
 import { Card } from "../fx/fin/kit";
 import { KINDS, PLAYBOOK, VQ, docTabs, when } from "@/lib/dpdp/texts";
 import { PHASES, QUESTIONS, REPORTS, TOLD, WA_TEMPLATES, advice, controls, ctlStatus, daysLeft, dueIn, dueOn, fmt, isDone, people, plainName, plural, queue, report, risk, shortName, steps, summary, tasks, toCSV, toICS, waiting } from "@/lib/dpdp/model";
+import { Company, Documents, Reset, Site } from "./library";
 import { Bar, Due, Facts, Li, Table, Tabs, Tag, Tile, Warn, num, saveText } from "./kit";
 
 
@@ -14,9 +15,9 @@ const safe = (t) => t.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "");
 function All({ list, all, openCo, open }) {
   const rows = list.map((o) => { const s = all[o.key], q = queue(s, o); return { o, n: summary(s), q, late: q.filter((x) => x.in < 0).length }; });
   return <>
-    <Card icon="building" title={plural(list.length, "company", "companies")} sub="Open one to work on it" right={<button className="fx-btn pri sm" onClick={() => open({ p: "import", fresh: true })}><Ic n="sync" s={14} />Scan a Tally file</button>}>
+    <Card icon="building" title={plural(list.length, "company", "companies")} sub={`${people(rows.reduce((a, r) => a + r.n.people, 0))} found in the books. Open a company to work on it.`} right={<button className="fx-btn pri sm" onClick={() => open({ p: "import", fresh: true })}><Ic n="sync" s={14} />Scan a Tally file</button>}>
       <Table head={["Company", "People", "Told", "Open requests", "Vendors unsigned", "Open work", "Ready", ""]} rows={rows.map(({ o, n, q, late }) => ({ key: o.key, cells: [
-        <div key="n"><b>{o.name}</b><small>{o.own ? "Your file, kept in this browser" : `Sample ${o.soc ? "housing society" : "company"}`}</small></div>, n.people, `${n.told} of ${n.people}`, <span key="r">{n.open}{n.due30 ? <> <Tag c="warn">{n.due30} due in 30 days</Tag></> : null}</span>, n.unsigned, <span key="q">{q.length}{late ? <> <Tag c="bad">{late} late</Tag></> : null}</span>,
+        <div key="n"><b>{o.name}</b><small>{o.own ? "Your file, kept in this browser" : `Sample ${o.soc ? "housing society" : "company"}`} · {o.tally.ledgers ? `${num(o.tally.ledgers)} ledgers, ` : ""}{o.tally.vouchers ? `${num(o.tally.vouchers)} vouchers, ` : ""}{plural(o.risks.length, "risk")} found</small></div>, n.people, `${n.told} of ${n.people}`, <span key="r">{n.open}{n.due30 ? <> <Tag c="warn">{n.due30} due in 30 days</Tag></> : null}</span>, n.unsigned, <span key="q">{q.length}{late ? <> <Tag c="bad">{late} late</Tag></> : null}</span>,
         <div key="p"><Bar v={n.pct} w={100} /><small>{n.pct}%</small></div>, <button key="b" className="fx-btn sm" onClick={() => openCo(o.key)}>Open</button>] }))} />
     </Card>
     {!list.some((o) => o.own) && <section className="fx-card dp-cta"><div><h2>Start with your own books</h2><p>Export ledgers from Tally and scan the file here. FlowIQ finds the people in it, lists what to do and opens each message ready to send. The file is not uploaded.</p></div><button className="fx-btn" onClick={() => open({ p: "import", fresh: true })}>Scan a Tally file</button></section>}
@@ -71,7 +72,7 @@ function People({ o, s, n, run, open }) {
     {tab === "map" && <>
       <Card icon="layers" title="Personal data map" sub="Whose data you hold, why, and where it sits"><Table head={["Who", "In the books", "Personal data", "Why you use it", "Ground", "Where it sits"]} rows={o.groups.map((g) => g.map((x, i) => (i ? x : <b key="w">{x}</b>)))} /></Card>
       <Card icon="alert" title="Risks found in the books">{s.risks.map((r) => <div className="dp-li top" key={r.id}><i className={`dp-dot ${r.done ? "ok" : "warn"}`} /><div><b>{r.t}</b><small>{r.w}</small><small><b>{r.done ? "Done" : "Fix"}:</b> {r.done ? `${r.done.proof} · ${r.done.at}` : r.f}</small></div>{r.done ? <Tag c="ok">Done</Tag> : <button className="fx-btn sm" onClick={() => open({ p: "risk", id: r.id })}>Add proof</button>}</div>)}{!s.risks.length && <p className="fx-hint">None found.</p>}</Card></>}
-    {tab === "biz" && <Card icon="sliders" title="What does the business do with personal data?" sub="Your answers decide which controls and tasks apply">{QUESTIONS.map(([k, l]) => <div className="dp-q" key={k}><div><b>{l}</b><small>{o.why[k] || ""}</small></div><button className="dp-sw" role="switch" aria-checked={!!s.A[k]} aria-label={l} onClick={() => run({ t: "answer", k })} /></div>)}</Card>}
+    {tab === "biz" && <Card icon="sliders" title="What does the business do with personal data?" sub="Your answers decide which controls and tasks apply">{QUESTIONS.map(([k, l]) => <div className="dp-q" key={k}><div><b>{l}</b><small>{o.why[k] || ""}</small></div>{!!s.A[k] !== !!o.A[k] && <Reset label={l} on={() => run({ t: "undoItem", k: "answer", id: k, name: l })} />}<button className="dp-sw" role="switch" aria-checked={!!s.A[k]} aria-label={l} onClick={() => run({ t: "answer", k })} /></div>)}</Card>}
   </>;
 }
 
@@ -80,10 +81,10 @@ function Messages({ o, s, n, open, act }) {
   const [tab, setTab] = useState("send"), asked = s.ppl.filter((p) => p.offers !== "Not asked" && !p.gone), st = (tab) => s.docs[tab]?.st || "Draft";
   const jobs = [["notice", "Tell people what you hold and how to reach you. This comes first.", n.people - n.told, "still to be told"], ["consent", "Ask before sending offers or adding anyone to a group. No reply means no.", n.people - asked.filter((p) => p.cls === "person").length, "not asked yet"], ["offer", "Goes only to people who said yes and have not stopped.", n.agreed, "agreed"]];
   return <>
-    <Tabs label="View" v={tab} set={setTab} items={[["send", "Send"], ["texts", "Notices & policy", docTabs(o, s).length], ["consent", "Consent register", asked.length], ["log", "Sent", s.msgs.length]]} />
+    <Tabs label="View" v={tab} set={setTab} items={[["send", "Send"], ["texts", "Short texts", docTabs(o, s).length], ["consent", "Consent register", asked.length], ["log", "Sent", s.msgs.length]]} />
     {tab === "send" && <div className="dp-g3">{jobs.map(([k, t, c, l], i) => <section className="fx-card dp-act" key={k}><h2>{KINDS[k].l}</h2><p>{t}</p><div><b className="num">{c}</b> {l}</div><button className={`fx-btn ${i === 0 && c ? "pri" : ""}`} disabled={!c} onClick={() => open({ p: "send", kind: k })}>{k === "offer" ? "Write an update" : "Prepare message"}</button></section>)}</div>}
     {tab === "send" && n.failed > 0 && <Warn act={<button className="fx-btn sm pri" onClick={() => open({ p: "send", kind: "notice", who: "failed", ch: "email" })}>Send again</button>}><b>{plural(n.failed, "notice")} could not be delivered.</b> Use email or a printed copy.</Warn>}
-    {tab === "texts" && <Card icon="file" title="Notices and policy" sub="Edit, save a version, approve"><Table head={["Text", "Version", "Status", ""]} rows={docTabs(o, s).map(([k, l]) => [<b key="l">{l}</b>, s.docs[k] ? s.docs[k].v : 1, <Tag key="s">{st(k)}</Tag>, <button key="b" className="fx-btn sm" onClick={() => open({ p: "doc", tab: k })}>{st(k) === "Approved" ? "Open" : "Review"}</button>])} /></Card>}
+    {tab === "texts" && <Card icon="file" title="Short texts" sub="To paste on a form, a website or a sign. The full versions are in Documents."><Table head={["Text", "Version", "Status", ""]} rows={docTabs(o, s).map(([k, l]) => [<b key="l">{l}</b>, s.docs[k] ? s.docs[k].v : 1, <Tag key="s">{st(k)}</Tag>, <button key="b" className="fx-btn sm" onClick={() => open({ p: "doc", tab: k })}>{st(k) === "Approved" ? "Open" : "Review"}</button>])} /></Card>}
     {tab === "consent" && <Card icon="list" title="Consent register" sub="Who agreed to what, when and how" right={<button className="fx-btn sm" disabled={!n.agreed} onClick={() => open({ p: "campaign" })}><Ic n="download" s={14} />Campaign list</button>}><Table empty="Nobody has been asked yet." head={["Name", "Purpose", "Status", "When", "How", ""]} rows={asked.map((p) => ({ key: p.id, cells: [p.n, o.soc ? "Residents' group" : "Product updates", <Tag key="s">{p.offers}</Tag>, p.oAt, p.oBy || "", <button key="b" className="fx-btn sm" onClick={() => open({ p: "person", id: p.id })}>Record a reply</button>] }))} /></Card>}
     {tab === "log" && <Card icon="chat" title="Messages sent"><Table empty="Nothing sent yet." head={["When", "Message", "By", "To", "Result", "Approved by", ""]} rows={s.msgs.map((m) => { const c = {}; m.to.forEach((t) => { c[t.st] = (c[t.st] || 0) + 1; }); return { key: m.id, cells: [m.at, KINDS[m.kind].l, { whatsapp: "WhatsApp", email: "Email", print: "Print" }[m.ch], people(m.to.length), <span key="r" className="dp-tags">{Object.entries(c).map(([k, v]) => <Tag key={k} c={["Read", "Sent", "Printed"].includes(k) ? "ok" : k === "Failed" ? "bad" : "warn"}>{`${v} ${k.toLowerCase()}`}</Tag>)}{!s.own && m.ch !== "print" && <Tag c="">simulated</Tag>}</span>, m.by, m.own && m.to.some((t) => !["Sent", "Skipped"].includes(t.st)) ? <button key="b" className="fx-btn sm" onClick={() => act({ p: "batch", id: m.id })}>Continue</button> : null] }; })} /></Card>}
   </>;
@@ -169,4 +170,4 @@ function Settings({ o, s, open, backup, restore, reset, forget }) {
   </div>;
 }
 
-export const PAGES = { all: All, next: Next, people: People, messages: Messages, requests: Requests, breach: Breach, vendors: Vendors, controls: Controls, reports: Reports, settings: Settings };
+export const PAGES = { all: All, next: Next, people: People, messages: Messages, docs: Documents, site: Site, company: Company, requests: Requests, breach: Breach, vendors: Vendors, controls: Controls, reports: Reports, settings: Settings };

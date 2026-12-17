@@ -6,6 +6,8 @@ import { PRODUCTS, WORKSPACES, isStandalone, validPick } from "../lib/workspaces
 import * as D from "../lib/dpdp/model.js";
 import * as S from "../lib/dpdp/scan.js";
 import * as T from "../lib/dpdp/texts.js";
+import * as L from "../lib/dpdp/library.js";
+import { EXTRA } from "../lib/dpdp/samples.js";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), raw = read("../lib/dpdp/companies.json"), list = JSON.parse(raw), by = (k) => list.find((o) => o.key === k);
 const play = (s, o, a) => { let r = D.apply(s, o, { by: "Tester", ...a }); while (r.then) r = D.apply(r.s, o, r.then[0]); return r.s; };
 const file = { name: "proof.pdf", size: 100, sha: "ab".repeat(32) }, ownCo = () => S.toCompany("My Co", S.readFile(S.SAMPLE_CSV));
@@ -29,11 +31,13 @@ for (const o of list) test(`${o.key}: working through the queue empties it and p
     if (p.p === "confirm") s.ppl.filter((q) => q.cls === "doubt").forEach((q, i) => { s = play(s, o, { t: "person", id: q.id, cls: i % 2 ? "firm" : "person" }); });
     else if (p.p === "contact") s = play(s, o, { t: "info", v: { name: "Asha", email: "p@x.in", wa: "", web: "x.in" } });
     else if (p.p === "connect") s = play(s, o, { t: "connect", k: p.k });
-    else if (p.p === "doc") { s = play(s, o, { t: "connect", k: "zs" }); s = play(s, o, { t: "docApprove", tab: p.tab }); }
+    else if (p.go === "company") L.PF.forEach(([k]) => { if (!s.prof[k]) s = play(s, o, { t: "prof", k, v: k === "email" ? "p@x.in" : `My ${k}` }); });
+    else if (p.go === "site") s = play(s, o, { t: "scan", result: { url: "https://x.example/", src: "Sample site", score: s.scans[0] ? 90 : 40, checks: [{ id: "N1", g: "Notice", t: "x", st: s.scans[0] ? "pass" : "fail" }], svc: [], forms: [] } });
+    else if (p.go === "docs") { s = play(s, o, { t: "connect", k: "zs" }); s = play(s, o, { t: "connect", k: "wa" }); const d = L.library(s.own ? o : o, s).find((y) => y.id === p.doc); if (L.gaps(d.body())) { assert.equal(play(s, o, { t: "libApprove", id: d.id }).lib[d.id], undefined, "no approval while parts are highlighted"); s = play(s, o, { t: "prof", k: "officerName", v: "Asha Rao" }); } s = play(s, o, { t: "libApprove", id: d.id }); if (d.id !== "C1") s = play(s, o, { t: "libSend", id: d.id }); }
     else if (p.p === "send") { const a = D.audience(s, p.kind, p.who || "", p.ch || "whatsapp"); assert.ok(a.to.length, `${x.title}: someone to send to`); assert.ok(a.to.every((q) => q.cls === "person")); s = play(s, o, { t: "send", kind: p.kind, who: p.who || "", ch: p.ch || "whatsapp", lang: "en", body: T.template(p.kind, "en", o, s) }); }
     else if (p.p === "campaign") s = play(s, o, { t: "campaign" });
     else if (p.p === "channels") s = play(s, o, { t: "task", id: "PRV-10-1", note: "website" });
-    else if (p.p === "retain") s = play(s, o, { t: "retain", rows: T.retentionRows(o) });
+    else if (p.p === "retain") s = play(s, o, { t: "retain", rows: L.keepRows(o, s) });
     else if (p.go === "vendors") { for (const v of s.env.map((v) => v.id)) { for (const [k] of T.VQ) s = play(s, o, { t: "vAsk", id: v, k, v: true }); s = play(s, o, { t: "vSend", id: v, text: "x" }); s = play(s, o, { t: "vRemind", id: v }); } }
     else if (p.p === "request") { const r = s.dsr.find((y) => y.id === p.id); if (r.st === "Open") s = play(s, o, { t: "rqVerify", id: r.id, how: "self", note: "called" }); else if (r.st === "Identity checked") { const z = { ...r, outcome: "Done", fix: "new phone", items: T.eraseItems(null, o) }; const reply = T.replyText(z, o, s); assert.doesNotMatch(reply, /undefined/); s = play(s, o, { t: "rqDraft", id: r.id, outcome: "Done", fix: z.fix, items: r.type === "Erasure" ? z.items : undefined, reply }); } else s = play(s, o, { t: "rqClose", id: r.id }); }
     else if (p.p === "incident") { s = play(s, o, { t: "incident", mode: "drill", start: Date.now(), what: o.breach, data: "names", cyber: true, aud: D.reach(s).map((q) => q.id), who: "x" }); }
@@ -91,8 +95,31 @@ test("own list: nothing is simulated, the user sends and confirms; a newer scan 
 test("messages fill every blank in both languages; exports are safe to open", () => {
   const o = by("aravali"), s = D.fresh(o); s.breach = { start: Date.now(), what: "A list was shared", data: "Names", s: {} };
   for (const k of Object.keys(T.KINDS)) for (const [l] of T.LANGS) assert.doesNotMatch(T.fill(T.template(k, l, o, s), s.ppl[0], o, s), /undefined|\{\w+\}/, `${k} ${l}`);
-  for (const [k] of T.DOCS) assert.doesNotMatch(T.docText(k, o, s), /undefined/); assert.match(T.agreement(s.env[0], o, s), /24 hours/);
+  for (const [k] of T.DOCS) assert.doesNotMatch(T.docText(k, o, s), /undefined/); assert.match(L.agreement(s.env[0], o, s), /24 hours/);
   assert.equal(D.toCSV({ head: ["a"], rows: [["=1+1"], ['x"y'], [-5]] }), 'a\r\n\'=1+1\r\n"x""y"\r\n-5'); const ics = D.toICS(D.queue(s, o), o); assert.equal(ics.match(/BEGIN:VEVENT/g).length, ics.match(/END:VEVENT/g).length); assert.match(ics, /DTSTART;VALUE=DATE:\d{8}/);
+});
+test("library: 29 documents, each company gets the ones it needs, all blanks are marked", () => {
+  const n = Object.fromEntries(list.map((o) => [o.key, L.library(o, D.fresh(o)).length])); assert.deepEqual(n, { vardhan: 25, aanya: 19, kaveri: 22, aravali: 29 }); assert.deepEqual(Object.keys(L.DOCCTL).length, 29);
+  for (const o of [...list, ownCo()]) { const s = D.fresh(o), docs = L.library(o, s); assert.ok(docs.every((d) => D.LIB.some((c) => c.id === d.ctl) && L.DONE_WORD[d.ch] && L.NEXT_STEP[d.ch] && d.title));
+    for (const d of docs) { const h = d.body().map((b) => b.join(" ")).join(" "); assert.doesNotMatch(h, /undefined|null|NaN|\[object/, `${o.key} ${d.id}`); }
+    L.PF.forEach(([k]) => { s.prof[k] ||= k === "eff" ? "2027-04-01" : "Filled"; }); assert.ok(docs.length && L.library(o, s).every((d) => L.gaps(d.body()) === 0), `${o.key}: no blank left when the details are in`); }
+  assert.doesNotMatch(JSON.stringify(EXTRA).replace(/[\w.+-]+@[\w.-]+\.example/g, ""), /@|(?<!\d)(91)?[6-9]\d{9}(?!\d)/, "only made-up contacts in the samples");
+});
+test("library: text typed by a user or read from a file never becomes markup", () => {
+  const o = ownCo(), x = `<img src=x onerror=alert(1)>"'&`; o.name = x; o.people.forEach((p) => { p.n = x; }); o.procs = [{ n: x, role: `Security agency ${x}`, data: x }, { n: `Vendor behind '${x}'`, role: "Courier", data: x }]; o.groups = [[x, x, x, x, x, x]]; o.breach = o.affected = x; o.staff = 2; Object.keys(o.why).forEach((k) => { o.why[k] = x; });
+  const s = D.fresh(o); L.PF.forEach(([k]) => { if (k !== "eff") s.prof[k] = x; }); ["web", "marketing", "cctv", "children", "vendors"].forEach((k) => { s.A[k] = true; }); s.retain = { rows: [{ l: x, keep: x, why: x }] };
+  for (const d of L.library(o, s)) for (const i of [0, 1]) assert.doesNotMatch(d.body(i).map((b) => b[1]).join(""), /<img|onerror=alert\(1\)>/, d.id);
+});
+test("documents on your own list need proof; sent documents close their task; a reset brings the draft back", () => {
+  const o = ownCo(); let s = D.fresh(o); s = play(s, o, { t: "info", v: { name: "Asha", email: "p@x.in", wa: "", web: "" } }); assert.equal(s.prof.officer, "Asha"); assert.equal(s.prof.email, "p@x.in"); s = play(s, o, { t: "libApprove", id: "C4" }); assert.equal(s.lib.C4.st, "Approved");
+  assert.equal(play(s, o, { t: "libSend", id: "C4" }).lib.C4.st, "Approved", "no proof, not published"); s = play(s, o, { t: "libSend", id: "C4", note: "on the website", file }); assert.equal(s.lib.C4.st, "Published"); assert.ok(D.isDone(s, "PRV-10-1")); assert.doesNotMatch(JSON.stringify(s.ev), /simulated/);
+  s = play(s, o, { t: "undoItem", k: "doc", id: "C4" }); assert.equal(s.lib.C4, undefined); const b = JSON.stringify(s.ppl); s = play(s, o, { t: "reset", page: "people" }); assert.equal(JSON.stringify(s.ppl), b, "real records are never reset"); assert.ok(!D.canReset(s, "requests"));
+  const v = by("vardhan"); let z = play(D.fresh(v), v, { t: "connect", k: "wa" }); z = play(z, v, { t: "libApprove", id: "C1" }); z = play(z, v, { t: "send", kind: "notice", ch: "whatsapp", body: "x" }); assert.equal(z.lib.C1.st, "Sent"); for (const p of Object.keys(D.RESETS)) { const w = play(z, v, { t: "reset", page: p }); assert.ok(D.usable(w, v), p); assert.ok(D.queue(w, v).length); }
+  assert.equal(D.summary(play(z, v, { t: "reset", page: "people" })).told, 0);
+});
+test("work saved before the library opens with its progress kept", () => {
+  for (const o of [by("aravali"), ownCo()]) { let s = play(D.fresh(o), o, { t: "info", v: { name: "Asha", email: "p@x.in", wa: "", web: "" } }); delete s.lib; delete s.prof; delete s.scans; assert.ok(D.usable(s, o)); s = D.settle(s, o); assert.equal(s.prof.email, "p@x.in"); assert.ok(s.info.saved); assert.ok(D.queue(s, o).length); }
+  const o = by("kaveri"); let s = play(D.fresh(o), o, { t: "connect", k: "zs" }); s = play(s, o, { t: "libApprove", id: "E1" }); s = D.apply(s, o, { t: "libSend", id: "E1" }).s; assert.equal(s.lib.E1.st, "Out for signature"); assert.equal(D.settle(s, o).lib.E1.st, "Signed");
 });
 test("every menu page has a screen and every queue button has a panel", () => {
   const pages = read("../components/dpdp/pages.js"), panels = read("../components/dpdp/panels.js"), a = pages.slice(pages.indexOf("export const PAGES")), b = panels.slice(panels.indexOf("export const PANELS"));

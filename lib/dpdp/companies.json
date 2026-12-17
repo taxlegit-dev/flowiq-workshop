@@ -306,7 +306,7 @@
    {
     "n": "Vendor behind 'Housekeeping & Canteen'",
     "role": "Facility vendor",
-    "data": "Resident names, flat numbers, phone numbers for service"
+    "data": "Staff and visitor names, attendance and canteen records on site"
    },
    {
     "n": "Razorpay",
@@ -1075,14 +1075,14 @@
     "data": "Resident names, flat numbers, phone numbers for service"
    },
    {
-    "n": "Vendor behind 'DG AMC'",
-    "role": "Software vendor (AMC)",
-    "data": "Access to Tally / systems holding personal data"
-   },
-   {
     "n": "Vendor behind 'Payment Gateway Charges'",
     "role": "Payment gateway",
     "data": "Customer names, phones, payment details"
+   },
+   {
+    "n": "Vendor behind 'Prepaid Metering Service Charges'",
+    "role": "Metering / billing platform",
+    "data": "Flat-wise consumption, recharges and payment records"
    }
   ],
   "risks": [

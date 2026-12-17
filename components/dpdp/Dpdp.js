@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Ic, Tip } from "../fx/ui";
 import samples from "@/lib/dpdp/companies.json";
-import { NAV, apply, daysLeft, fresh, merge, plainName, queue, settle, shortName, summary, usable } from "@/lib/dpdp/model";
+import { NAV, apply, canReset, daysLeft, fresh, merge, plainName, queue, settle, shortName, summary, usable } from "@/lib/dpdp/model";
 import { PAGES } from "./pages";
 import { PANELS } from "./panels";
 import { saveText } from "./kit";
@@ -20,7 +20,7 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
   const list = useMemo(() => (own ? [own, ...samples] : samples), [own]), byKey = useRef({}); byKey.current = Object.fromEntries(list.map((o) => [o.key, o]));
   const [all, setAll] = useState(() => { const saved = read(K) || {}; return Object.fromEntries((own ? [own, ...samples] : samples).map((o) => [o.key, usable(saved[o.key], o) ? settle(saved[o.key], o) : fresh(o)])); });
   const [pickOwn, setPickOwn] = useState(() => !!own && read(`${K}:co`) === "own");
-  const [page, setPage] = useState(pageIn), [panel, setPanel] = useState(null), [menu, setMenu] = useState(false), [toast, setToast] = useState(""), [full, setFull] = useState(false);
+  const [page, setPage] = useState(pageIn), [panel, setPanel] = useState(null), [menu, setMenu] = useState(false), [toast, setToast] = useState(""), [full, setFull] = useState(false), [focus, setFocus] = useState(""), [arm, setArm] = useState("");
   const now = useRef(all), timers = useRef(new Set()), toastT = useRef(null);
   const co = pickOwn && own ? "own" : byKey.current[company] ? company : samples[0].key, o = byKey.current[co], s = all[co], n = summary(s);
 
@@ -39,8 +39,8 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
   useEffect(() => { const h = `#dpdp/${page}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [page]);
   useEffect(() => { const on = () => setPage(pageIn()); window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on); }, []);
 
-  const go = (p) => { setMenu(false); setPanel(null); setPage(p); window.scrollTo({ top: 0 }); };
-  const act = (p) => (p.go ? go(p.go) : setPanel(p));
+  const go = (p, doc = "") => { setMenu(false); setFocus(doc); setArm(""); setPanel(null); setPage(p); window.scrollTo({ top: 0 }); };
+  const act = (p) => (p.go ? go(p.go, p.doc) : setPanel(p));
   const choose = (k) => { setPanel(null); setPickOwn(k === "own"); store(`${K}:co`, k); if (k !== "own") onCompany(k); };
   const openCo = (k) => { choose(k); go("next"); };
   function onImport(c) {
@@ -65,7 +65,8 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
     try { const r = await fetch("/api/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: user.token, kind: "test", message }) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Could not send"); store(k, used + 1); say(`Test sent to ${user.email}`); } catch (e) { say(e.message); }
   }
   const here = NAV.find((x) => x.id === page), Page = PAGES[page], Work = panel && PANELS[panel.p], q = useMemo(() => queue(s, o), [s, o]);
-  const count = { next: q.filter((x) => x.in <= 7).length, requests: n.open, messages: n.failed, breach: s.breach && !s.breach.closed ? 1 : 0 };
+  const count = { next: q.filter((x) => x.in <= 7).length, requests: n.open, messages: n.failed, breach: s.breach && !s.breach.closed ? 1 : 0, site: s.scans[0]?.checks.filter((c) => c.st === "fail").length };
+  const resetPage = () => { if (arm !== page) { setArm(page); setTimeout(() => setArm(""), 4000); return; } setArm(""); stop(); run({ t: "reset", page }); save({ ...now.current, [co]: settle(now.current[co], o) }); };
   const initials = (user.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const x = { o, s, n, run, go, act, open: setPanel, close: () => setPanel(null), say, user, demo, testMail };
 
@@ -99,7 +100,8 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
         </div></header>
         <main className="fx-wrap">
           {full && <div className="dp-warn"><Ic n="alert" /><span><b>This browser could not save your work.</b> Its storage is full or blocked. Download a backup in Settings now.</span></div>}
-          <Page key={co} {...x} openCo={openCo} all={all} list={list} backup={backup} restore={restore} reset={reset} forget={forget} />
+          <Page key={co} {...x} focus={focus} openCo={openCo} all={all} list={list} backup={backup} restore={restore} reset={reset} forget={forget} />
+          {canReset(s, page) && <div className="dp-rstrow dp-noprint"><span>{s.own ? "Goes back to what your file showed." : "Puts this page back to how the sample started."}</span><button className={`fx-btn sm ${arm === page ? "dp-red" : ""}`} onClick={resetPage}><Ic n="reset" s={14} />{arm === page ? "Press again to reset" : "Reset this page"}</button></div>}
           <p className="fx-legal">{o.own && page !== "all" ? "Your own file. Nothing is simulated: you send each message and attach each signed copy." : `${daysLeft()} days to 13 May 2027. Sample companies use made-up books; their messages, signatures and requests are simulated.`} Legal references are a working guide, not legal advice.</p>
         </main>
       </div>
