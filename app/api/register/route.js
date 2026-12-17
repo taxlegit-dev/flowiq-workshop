@@ -1,4 +1,6 @@
 import { randomUUID } from "crypto";
+import { after } from "next/server";
+import { saveContact } from "@/lib/mailchimp";
 import { sign } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -34,7 +36,10 @@ export async function POST(req) {
       return bad("We couldn't save your details. Please try again.", 502);
     }
 
-    return Response.json({ token: sign({ id, name, email }), id, name, email, mobile });
+    // Mailchimp runs after the reply, so it neither slows down nor blocks opening the dashboard.
+    const token = sign({ id, name, email });
+    after(() => saveContact({ name, email, mobile, consent: b.consent === true }));
+    return Response.json({ token, id, name, email, mobile });
   } catch (e) {
     console.error(e);
     return bad(e.message || "Something went wrong.", 500);
