@@ -76,7 +76,7 @@ export default function UsClient({ co, user, demo, role, emails, maxEmails, waLi
         <header className="fx-top"><div className="in">
           <button className="fx-icon ws-menu" onClick={() => setMenu(true)} aria-label="Open menu"><Ic n="list" s={18} /></button>
           <div className="fx-crumb"><h1>{title}</h1><span>{D.company} · {SUB[view] || W.name}</span></div>
-          <select className="ws-co" value={co} onChange={(e) => onCompany(e.target.value)} aria-label={W.coLabel}>{W.cos.map((k) => <option key={k} value={k}>{companyMeta(k).name}</option>)}</select>
+          {W.cos.length > 1 && <select className="ws-co" value={co} onChange={(e) => onCompany(e.target.value)} aria-label={W.coLabel}>{W.cos.map((k) => <option key={k} value={k}>{companyMeta(k).name}</option>)}</select>}
           <button className="fx-kbtn" onClick={() => setKp(true)} aria-label="Search (Ctrl+K)"><Ic n="search" /><span className="lbl">Search parties, findings…</span><kbd>Ctrl K</kbd></button>
           <div className="fx-menu"><button className="fx-btn pri sm" onClick={() => setDl(!dl)} aria-expanded={dl}><Ic n="download" s={15} /><span className="lbl">Download reports</span></button>
             {dl && <div className="fx-pop" role="menu"><div className="h">Reports (CSV)</div>{list.map((r) => <a key={r[0]} href="#" onClick={(e) => { e.preventDefault(); save(r); }}>{r[1]}<span>{r[2]}</span></a>)}<div className="note">Built by FlowIQ from {D.company}&apos;s books (QuickBooks, read-only).</div></div>}</div>

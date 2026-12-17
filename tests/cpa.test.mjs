@@ -10,12 +10,13 @@ const L = findings(D, freshUs());
 
 test("the client is listed in CPA & Advisory and nowhere else", () => {
   assert.deepEqual(Object.keys(PRODUCTS).filter((w) => PRODUCTS[w].cos.includes("alderbrook")), ["cpa"]);
+  assert.deepEqual(WORKSPACES.cpa.cos, ["alderbrook"]);   // and it is the only one there
   const index = JSON.parse(readFileSync(new URL("../lib/companies/index.json", import.meta.url)));
   assert.ok(!index.some((c) => c.key === "alderbrook"), "the public page counts must not change");
   assert.equal(ownClient("vardhan"), null); assert.equal(ownClient("constructor"), null); assert.equal(ownClient(null), null);
   assert.deepEqual(Object.keys(OWN_CLIENTS), ["alderbrook"]);
 });
-test("the other clients keep the menu they had; the maker sees no checks or impact", () => {
+test("the client adds its own menu items; the maker sees no checks or impact", () => {
   for (const r of WORKSPACES.cpa.roles) assert.ok(!navFor("cpa", r).some((n) => n.id.startsWith("c-")));
   assert.ok(!navForClient("alderbrook", "accountant").some((n) => n.group === "Checks" || n.id === "impact"));
   for (const r of WORKSPACES.cpa.roles) { const ids = navForClient("alderbrook", r).map((n) => n.id); assert.equal(new Set(ids).size, ids.length); assert.ok(ids.includes("work")); }

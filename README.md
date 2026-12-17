@@ -79,7 +79,7 @@ DSO = receivables ÷ net sales of the last 90 days × 90. All inputs can be chan
 
 ## US client in CPA & Advisory
 
-Alderbrook Workplace Interiors is a demonstration client with QuickBooks books in US dollars (January to November 2026). It appears only in CPA & Advisory.
+Alderbrook Workplace Interiors is a demonstration client with QuickBooks books in US dollars (January to November 2026). It is the only client in CPA & Advisory and appears nowhere else.
 
 - `lib/us/alderbrook.json`: books, findings and records. `lib/us/model.js`: every calculation.
 - `components/cpa/`: its pages, drawn with the dashboard's own styles and chart kit.
