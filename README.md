@@ -35,6 +35,19 @@ The sheet already exists: **FlowIQ Workshop Contacts**, with a `Contacts` tab an
 
 The key lives only in Vercel's environment variables, never in the code.
 
+## Mailchimp (optional)
+
+Each sign-up is added to a Mailchimp audience, or updated if the email is already there (`lib/mailchimp.js`). Set `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` (the audience ID) and `MAILCHIMP_SERVER` (for example `us21`). `MAILCHIMP_SIGNUP_TAG` is optional; Mailchimp creates the tag if no tag has that exact name.
+
+| Mailchimp field | Merge tag | From the form |
+|---|---|---|
+| Email Address | `EMAIL` | Email |
+| First Name | `FNAME` | Full name |
+| Last Name | `LNAME` | Sent blank |
+| Phone Number | `PHONE` | Mobile, as +91XXXXXXXXXX |
+
+A contact is `subscribed` only when the consent box is ticked. Someone who unsubscribed earlier stays unsubscribed. If Mailchimp fails, the person still gets the dashboard and the reason is in the server log.
+
 ## 3. Run locally
 
 ```bash
@@ -53,7 +66,7 @@ git push -u origin main
 ```
 
 1. In Vercel, go to **Add New → Project**, import the repo and keep the defaults (Next.js).
-2. Under **Environment Variables**, add everything from `.env.example`: `CONTACTS_WEBHOOK_URL`, `CONTACTS_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `BREVO_REPLY_TO`, `SESSION_SECRET`, and optionally `REGISTRATION_OPEN`.
+2. Under **Environment Variables**, add everything from `.env.example`: `CONTACTS_WEBHOOK_URL`, `CONTACTS_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `BREVO_REPLY_TO`, `SESSION_SECRET`, `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID`, `MAILCHIMP_SERVER`, and optionally `MAILCHIMP_SIGNUP_TAG` and `REGISTRATION_OPEN`.
 3. Click **Deploy**. You can add a domain such as `workshop.taxlegit.com` under **Settings → Domains**.
 
 To close registration after the workshop, set `REGISTRATION_OPEN=false` and redeploy.
