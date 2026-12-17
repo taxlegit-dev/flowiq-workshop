@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { Ic } from "../fx/ui";
 import { SAMPLE_CSV, decode, readFile, toCompany } from "@/lib/dpdp/scan";
-import { DOCS, KINDS, LANGS, RATE, REFUSE, RTYPES, VQ, agreement, boardText, docText, eraseItems, fill, heldOf, replyText, retentionRows, template } from "@/lib/dpdp/texts";
+import { DOCS, KINDS, LANGS, RATE, REFUSE, RTYPES, VQ, boardText, docText, eraseItems, fill, heldOf, replyText, template } from "@/lib/dpdp/texts";
+import { agreement, keepRows } from "@/lib/dpdp/library";
+import { Reset } from "./library";
 import { LIB, OWNERS, addDays, audience, ctlStatus, dueIn, dueOn, fmt, iso, isDone, mask, people, plainName, plural, reach, risk, steps, STEP_TEXT, tasks, toCSV } from "@/lib/dpdp/model";
 import { Facts, Field, FilePick, Letter, Li, Panel, Tag, Warn, copy, saveText } from "./kit";
 
@@ -51,7 +53,7 @@ function Person({ id, s, o, run, open, close }) {
   if (!p) return null;
   const rq = s.dsr.filter((r) => r.pid === id), sent = s.msgs.filter((m) => m.to.some((t) => t.id === id)), yes = p.cls === "person";
   return <Panel title={p.n} sub={`${p.k} · ${p.kind}`} onClose={close} foot={<>
-    <button className="fx-btn pri" onClick={() => open({ p: "newRequest", pid: id })}>Log a request</button>{yes && !s.own && p.notice === "Failed" && <button className="fx-btn" onClick={() => open({ p: "send", kind: "notice", who: "failed", ch: "email" })}>Send the notice again</button>}</>}>
+    <button className="fx-btn pri" onClick={() => open({ p: "newRequest", pid: id })}>Log a request</button>{yes && !s.own && p.notice === "Failed" && <button className="fx-btn" onClick={() => open({ p: "send", kind: "notice", who: "failed", ch: "email" })}>Send the notice again</button>}{!s.own && (p.notice !== "Not sent" || p.offers !== "Not asked") && <Reset label={p.n} on={() => run({ t: "undoItem", k: "person", id, name: p.n })} />}</>}>
     <Facts rows={[["Person or company", <Tag key="t" c={yes ? "ok" : p.cls === "doubt" ? "warn" : ""}>{{ person: "Person", firm: "Company", doubt: "To confirm" }[p.cls]}</Tag>], ["Why", p.why], ["Data held", heldOf(p)], yes && ["Privacy notice", <span key="n"><Tag>{p.notice}</Tag> {p.nAt}</span>], yes && ["Consent for updates", <span key="c"><Tag>{p.offers}</Tag> {p.oAt}</span>]]} />
     <div className="dp-row"><button className="fx-btn sm" onClick={() => run({ t: "person", id, cls: yes ? "firm" : "person" })}>{yes ? "This is a company" : "This is a person"}</button></div>
     <h3>Contact</h3>
@@ -138,7 +140,7 @@ function Request({ id, s, o, run, open, close, say, user }) {
   const foot = stage === 0 ? <><Go disabled={!how.trim()} onClick={() => run({ t: "rqVerify", id, how: "self", note: how.trim() })}>Identity confirmed</Go>{!s.own && <button className="fx-btn" onClick={() => run({ t: "rqVerify", id, how: "code" })}>Send code on WhatsApp</button>}<button className="fx-btn" onClick={() => run({ t: "rqRefuseId", id })}>Could not confirm</button></>
     : stage === 1 ? <Go disabled={needFix && !fix.trim()} onClick={draft}>Write the reply</Go>
     : stage === 2 ? <><Go disabled={/\[[^\]]{4,}\]/.test(edit ?? r.reply)} onClick={() => { run({ t: "rqClose", id, reply: edit ?? r.reply }); }}>{s.own ? "I have sent it. Close" : "Approve and send"}</Go><button className="fx-btn" onClick={() => copy(edit ?? r.reply, say)}>Copy text</button><button className="fx-btn" onClick={() => run({ t: "rqBack", id })}>Change decision</button></> : <button className="fx-btn" onClick={() => copy(r.reply, say)}>Copy the reply</button>;
-  return <Panel title={`${r.type} request`} sub={`${r.who} · ${r.id} · by ${r.ch}`} onClose={close} foot={foot}>
+  return <Panel title={`${r.type} request`} sub={`${r.who} · ${r.id} · by ${r.ch}`} onClose={close} foot={<>{foot}{!s.own && stage > 0 && /^DR-1/.test(id) && <Reset label={id} on={() => { run({ t: "undoItem", k: "request", id }); close(); }} />}</>}>
     <ol className="dp-steps">{["Confirm identity", "Decide", "Approve reply", "Closed"].map((x, i) => <li key={x} className={i < stage || stage === 3 ? "on" : i === stage ? "cur" : ""}>{x}</li>)}</ol>
     <Facts rows={[r.note && ["They said", `“${r.note}”`], ["Received", fmt(r.got)], ["Reply by", stage === 3 ? `Closed ${r.closed} by ${r.by}` : <span key="d">{fmt(dueOn(r))} <Tag c={d < 0 ? "bad" : d < 30 ? "warn" : "ok"}>{d < 0 ? `${plural(-d, "day")} late` : `${plural(d, "day")} left`}</Tag></span>], r.how && ["Identity", r.how], r.outcome && ["Result", `${r.outcome}${r.reason ? `: ${r.reason}` : ""}`]]} />
     {stage === 0 && <><h3>Are they who they say they are?</h3><p className="fx-hint">Sending data to the wrong person is itself a breach. Check against details you already hold. Do not ask for new documents unless you must.</p><Field l="How you confirmed it"><input value={how} maxLength={200} onChange={(e) => setHow(e.target.value)} placeholder="For example: called the number in Tally" /></Field></>}
@@ -163,13 +165,14 @@ function Channels({ s, o, run, close, say }) {
 }
 
 /* ---- vendors */
-function Vendor({ id, s, o, run, close, say }) {
+function Vendor({ id, s, o, run, close, say, go }) {
   const v = s.env.find((x) => x.id === id), [txt, setTxt] = useState(null), [file, setFile] = useState(null); if (!v) return null;
-  const text = txt ?? v.text ?? agreement(v, o, s), R = risk(v), sent = ["Sent", "Viewed"].includes(v.st), noZs = !s.own && !s.int.zs;
-  const foot = v.st === "Draft" ? <><Go disabled={noZs || R === "Not checked"} onClick={() => run({ t: "vSend", id, text })}>{s.own ? "I have sent it" : "Send on Zoho Sign"}</Go><button className="fx-btn" onClick={() => saveText(`${safe(v.n)}_data_agreement.txt`, text)}><Ic n="download" s={15} />Download</button><button className="fx-btn" onClick={() => { run({ t: "vDrop", id }); close(); }}>Not a data vendor</button></>
-    : sent ? <>{(s.own || file) && <Go disabled={!file} onClick={() => run({ t: "vSigned", id, file })}>Signed copy received</Go>}<button className={`fx-btn ${s.own ? "" : "pri"}`} onClick={() => run({ t: "vRemind", id })}>{s.own ? "Note a reminder" : "Send reminder"}</button></> : <button className="fx-btn" onClick={() => copy(text, say)}>Copy the agreement</button>;
-  return <Panel title={v.n} sub={`${v.p} · ${v.g}`} onClose={close} foot={foot}>
+  const text = txt ?? v.text ?? agreement(v, o, s), R = risk(v), sent = ["Sent", "Viewed"].includes(v.st), noZs = !s.own && !s.int.zs, gap = v.st === "Draft" && /\[(Registered address|CIN|Where data|Legal name)/.test(text);
+  const foot = v.st === "Draft" ? <><Go disabled={noZs || gap || R === "Not checked"} onClick={() => run({ t: "vSend", id, text })}>{s.own ? "I have sent it" : "Send on Zoho Sign"}</Go><button className="fx-btn" onClick={() => saveText(`${safe(v.n)}_data_agreement.txt`, text)}><Ic n="download" s={15} />Download</button><button className="fx-btn" onClick={() => { run({ t: "vDrop", id }); close(); }}>Not a data vendor</button></>
+    : sent ? <>{(s.own || file) && <Go disabled={!file} onClick={() => run({ t: "vSigned", id, file })}>Signed copy received</Go>}<button className={`fx-btn ${s.own ? "" : "pri"}`} onClick={() => run({ t: "vRemind", id })}>{s.own ? "Note a reminder" : "Send reminder"}</button></> : <button className="fx-btn" onClick={() => copy(text, say)}>Copy the agreement</button>, undo = !s.own && v.st !== "Draft" && <Reset label={v.n} on={() => run({ t: "undoItem", k: "vendor", id, name: v.n })} />;
+  return <Panel title={v.n} sub={`${v.p} · ${v.g}`} onClose={close} foot={<>{foot}{undo}</>}>
     {noZs && v.st === "Draft" && <Warn act={<button className="fx-btn sm pri" onClick={() => run({ t: "connect", k: "zs" })}>Connect sample Zoho Sign</button>}><b>Zoho Sign is not connected.</b> This sample company uses a simulated connection.</Warn>}
+    {gap && <Warn act={<button className="fx-btn sm" onClick={() => go("company")}>Company details</button>}>The agreement has company details in [brackets]. Fill them in first.</Warn>}
     <Facts rows={[["Risk", <Tag key="r">{R}</Tag>], ["Agreement", <Tag key="s">{v.st}</Tag>], v.rem && ["Reminders", v.rem], v.signed && ["Signed", fmt(v.signed)], v.renew && ["Renew by", fmt(v.renew)]]} />
     <h3>Five questions</h3>
     {VQ.map(([k, l]) => <div className="dp-li" key={k}><div><b>{l}</b></div><div className="dp-two" role="group" aria-label={l}>{[[true, "Yes"], [false, "No / not sure"]].map(([y, t]) => <button key={t} className="fx-chip" aria-pressed={v.q[k] === y} onClick={() => run({ t: "vAsk", id, k, v: y })}>{t}</button>)}</div></div>)}
@@ -200,7 +203,7 @@ function Doc({ tab, s, o, run, open, close, user }) {
   </Panel>;
 }
 function Retain({ s, o, run, close }) {
-  const [rows, setRows] = useState(s.retain?.rows || retentionRows(o));
+  const [rows, setRows] = useState(keepRows(o, s));
   return <Panel title="How long to keep data" sub="Keep it while the purpose or the law needs it, then remove it" onClose={close} foot={<Go disabled={rows.some((r) => !r.keep.trim())} onClick={() => { run({ t: "retain", rows }); close(); }}>Approve periods</Go>}>
     {rows.map((r, i) => <Field key={r.l} l={r.l} hint={r.why}><input value={r.keep} maxLength={80} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, keep: e.target.value } : x)))} /></Field>)}
     <p className="fx-hint">These are starting points. Confirm them with your CA and lawyer.</p>
@@ -243,7 +246,7 @@ function Plan({ item, run, close }) {
 }
 function Control({ id, s, run, open, close }) {
   const c = LIB.find((x) => x.id === id), st = ctlStatus(s, c), T = tasks(s).filter((t) => t.c === id), r = s.run[id], ev = s.ev.filter((e) => e.ctl === id).slice(0, 12), [file, setFile] = useState(null);
-  return <Panel title={`${c.id} · ${c.area}`} sub={c.ctl} onClose={close} foot={<><Go disabled={!["Ready to test", "Failed test", "Tested"].includes(st) || id === "PRV-08"} onClick={() => open({ p: "test", id })}>{r ? "Test again" : "Run test"}</Go>{file && <button className="fx-btn" onClick={() => { run({ t: "file", ctl: id, file }); setFile(null); }}>File this proof</button>}</>}>
+  return <Panel title={`${c.id} · ${c.area}`} sub={c.ctl} onClose={close} foot={<><Go disabled={!["Ready to test", "Failed test", "Tested"].includes(st) || id === "PRV-08"} onClick={() => open({ p: "test", id })}>{r ? "Test again" : "Run test"}</Go>{file && <button className="fx-btn" onClick={() => { run({ t: "file", ctl: id, file }); setFile(null); }}>File this proof</button>}{!s.own && r && <Reset label={`the test of ${id}`} on={() => run({ t: "undoItem", k: "test", id, name: `test of ${id}` })} />}</>}>
     <Facts rows={[["Status", <Tag key="s">{st}</Tag>], ["Risk", c.risk], ["Owner", c.own], ["How often", c.freq], ["Law", c.ref], r && ["Last test", `${r.res === "Pass" ? "Passed" : "Failed"} ${r.at} · ${r.n} checked, ${plural(r.exc, "exception")}`]]} />
     <h3>Tasks</h3>{T.map((t) => { const p = s.done[t.id], done = isDone(s, t.id); return <Li key={t.id} b={t.t} r={done ? (p ? <button className="fx-lnk" onClick={() => run({ t: "undo", id: t.id })}>Open again</button> : <Tag c="ok">Done</Tag>) : <Tag c="warn">To do</Tag>}>{p ? `${p.proof} · ${p.at}` : t.own}</Li>; })}
     <h3>Proof</h3><FilePick file={file} set={setFile} label="Add a file" />{ev.map((e, i) => <Li key={i} b={e.item}>{e.at} · {e.src}</Li>)}{!ev.length && <p className="fx-hint">No proof yet.</p>}
