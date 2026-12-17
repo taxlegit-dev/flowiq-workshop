@@ -21,11 +21,12 @@ import { DEFAULT_THRESHOLDS, exposure, finModel, fmtDate, insights, kpis, toCSV 
 import { AREA_ICON, Ic, Tip, areaOf, hueOfArea } from "@/components/fx/ui";
 import Launcher from "@/components/ws/Launcher";
 import Soon from "@/components/ws/Soon";
-import { PRODUCTS, ROLES, WORKSPACES, allowed, canApprove, isStandalone, itemFor, landingFor, navFor, validPick } from "@/lib/workspaces";
+import { PRODUCTS, ROLES, WORKSPACES, allowed, canApprove, isStandalone, itemFor, landingFor, navFor, ownClient, validPick } from "@/lib/workspaces";
 import "./fx.css";
 import "./ws.css";
 
 const Dpdp = dynamic(() => import("@/components/dpdp/Dpdp"), { ssr: false });   // loaded only when the product is opened
+const UsClient = dynamic(() => import("@/components/cpa/UsClient"), { ssr: false });   // CPA & Advisory only: a client with US books and its own pages
 
 const days = (n) => `${Number(n).toFixed(1)} days`;
 const MAX_EMAILS = 15;
@@ -115,6 +116,11 @@ function Dashboard() {
     switchCompany(PRODUCTS[ws].cos.includes(co) ? co : PRODUCTS[ws].cos[0], pk);
   }
   async function switchCompany(k, first) {
+    if (ownClient(k)) {   // brings its own pages and data: the Tally engine keeps the company it already has
+      setOpen(null); setDlOpen(false); setToast(""); setMenu(false); setCo(k);
+      try { localStorage.setItem(`flowiq:company:${user.id}`, k); } catch {}
+      return;
+    }
     const { key: kk, data, books: bk } = await loadCompany(k);
     selectCompany(data);
     const t = firstTab();
@@ -137,6 +143,7 @@ function Dashboard() {
     try { k = localStorage.getItem(`flowiq:company:${user.id}`) || DEFAULT_COMPANY; } catch {}
     try { const x = JSON.parse(localStorage.getItem(`flowiq:workspace:${user.id}`) || "null"); if (validPick(x)) w = x; } catch {}
     if (w && !PRODUCTS[w.ws].cos.includes(k)) k = PRODUCTS[w.ws].cos[0];
+    if (!w && ownClient(k)) k = DEFAULT_COMPANY;
     setPick(w);
     try { setEmails(Number(localStorage.getItem(`flowiq:emails:${user.id}`)) || 0); } catch {}
     try { const c = JSON.parse(localStorage.getItem(`flowiq:fincfg:${user.id}`) || "null"); if (c) setCfgS({ ...DEFAULT_THRESHOLDS, ...c }); } catch {}
@@ -145,6 +152,16 @@ function Dashboard() {
   // Save only to the company the state belongs to, so switching never mixes records.
   useEffect(() => { if (user && state?.co) try { localStorage.setItem(stateKey(state.co), JSON.stringify(state)); } catch {} }, [user, state]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A test copy of one message to the signed-in user's own address.
+  async function testMail(f) {
+    if (demo) return "Demo mode: emails are switched off.";
+    if (emails >= MAX_EMAILS) return `You have used all ${MAX_EMAILS} emails for this workshop.`;
+    try {
+      await post("/api/email", { token: user.token, kind: "test", message: { party: f.party, subject: f.subject || f.action, body: f.body } });
+      const n = emails + 1; setEmails(n); try { localStorage.setItem(`flowiq:emails:${user.id}`, String(n)); } catch {}
+      return `Test copy sent to ${user.email}.`;
+    } catch (e) { return e.message; }
+  }
   const signOut = () => { localStorage.removeItem("flowiq:user"); router.replace("/"); };
   const toastTimer = useRef(null);
   const say = (m) => { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 4200); };
@@ -154,12 +171,19 @@ function Dashboard() {
   const list = useMemo(() => state && findingsOf(state), [state]);
   const proj = useMemo(() => state && projected(state), [state]);
   const M = useMemo(() => (co && state?.co === co ? finModel(seedFull) : null), [co, state?.co]); // eslint-disable-line react-hooks/exhaustive-deps
+  const own = ownClient(co);
   useEffect(() => {
+    if (own) return;
     const on = () => { const h = window.location.hash.slice(1).split("/"); if (!VIEWS.includes(h[0]) || !pick || isStandalone(pick.ws) || !allowed(navFor(pick.ws, pick.role), pick.role, h[0], h[1] || "", h[0] === "area" ? h[1] : null)) return; setView(h[0]); if (h[0] === "area") setArea(h[1] || null); else setSec(h[1] || ""); };
     window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on);
-  }, [pick]);
+  }, [pick, own]);
   // Deep links: #exec, #fa/cash, #hub, #area/rec, #reports/mis, #settings/sync ...
-  useEffect(() => { if (!state || !pick || choosing || isStandalone(pick.ws)) return; const h = `#${view}${view === "area" ? `/${area || ""}` : sec ? `/${sec}` : ""}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [view, sec, area, state, pick, choosing]);
+  useEffect(() => { if (own || !state || !pick || choosing || isStandalone(pick.ws)) return; const h = `#${view}${view === "area" ? `/${area || ""}` : sec ? `/${sec}` : ""}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [view, sec, area, state, pick, choosing, own]);
+
+  if (own && pick) {
+    if (choosing) return <Launcher current={pick} userName={user.name} onOpen={openWorkspace} onClose={() => setChoosing(false)} />;
+    if (pick.ws === own.ws) return <UsClient key={`${co}:${pick.role}`} co={co} user={user} demo={demo} role={pick.role} emails={emails} maxEmails={MAX_EMAILS} waLink={waLink} onTestMail={testMail} onCompany={(k) => switchCompany(k, pick)} onSwitch={() => setChoosing(true)} onSignOut={signOut} />;
+  }
 
   if (!state || !now || state.co !== co || !M || pick === undefined) return null;
   if (!pick || choosing) return <Launcher current={pick} userName={user.name} onOpen={openWorkspace} onClose={() => setChoosing(false)} />;

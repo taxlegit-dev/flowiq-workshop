@@ -76,3 +76,14 @@ DSO = receivables ÷ net sales of the last 90 days × 90. All inputs can be chan
 - `lib/companies/index.json`: the dropdown list, totals and the report files offered for each company.
 - Each attendee's work is stored per company (`flowiq:state:<user>:<company>`), so switching never mixes records.
 - To add a company: build its JSON with `make_company_seed.py`, copy its `reports/download/*` files into `public/reports/<key>/`, and add it to `lib/companies/index.json` and the loaders in `lib/companies.js`.
+
+## US client in CPA & Advisory
+
+Alderbrook Workplace Interiors is a demonstration client with QuickBooks books in US dollars (January to November 2026). It appears only in CPA & Advisory.
+
+- `lib/us/alderbrook.json`: books, findings and records. `lib/us/model.js`: every calculation.
+- `components/cpa/`: its pages, drawn with the dashboard's own styles and chart kit.
+- `lib/workspaces.js`: `OWN_CLIENTS` ties the client to its product and adds its menu items.
+- `tests/cpa.test.mjs`: checks that it is listed nowhere else and that its figures tie.
+
+It does not pass through `lib/engine.js` or `lib/fin.js`, so the Tally companies are not affected.

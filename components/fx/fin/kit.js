@@ -4,6 +4,8 @@
 import { Ic, tip } from "../ui";
 import { METHOD, fmtDate, periodOptions, short, tone } from "@/lib/fin";
 
+const rupees = short;
+
 export const C = { rev: "#2563EB", cost: "#A9C0F5", opex: "#E0A21A", fin: "#7C6FB0", dep: "#A8B1C2", cash: "#0E8F8E", od: "#D6402B", good: "#11804F", bad: "#D6402B", neu: "#5B6478", stock: "#A57A00" };
 export const pctf = (v, d = 1) => (v == null || !Number.isFinite(v) ? "—" : `${v.toFixed(d)}%`);
 export const daysf = (v) => (v == null || !Number.isFinite(v) ? "—" : `${Math.round(v)} days`);
@@ -59,12 +61,13 @@ export function Spark({ data, color = C.rev }) {
   );
 }
 
-export function KpiCard({ c, onClick }) {
+// fmt: money format. The default is rupees; a client with books in another currency passes its own.
+export function KpiCard({ c, onClick, fmt: short = rupees }) {
   const t = tone(c);
   const val = c.value == null ? null : c.unit === "%" ? pctf(c.value) : short(c.value);
   const chg = c.change == null ? null : c.unit === "%" ? `${c.change > 0 ? "+" : "−"}${Math.abs(c.change).toFixed(1)} pts` : `${c.change > 0 ? "+" : "−"}${short(Math.abs(c.change)).replace("−", "")}`;
   return (
-    <button className={`fx-kc ${t}`} onClick={onClick} data-tip={tip(c.label, [["How it is worked out", METHOD[c.id] || ""], ...(c.asAt ? [["As at", fmtDate(c.asAt)]] : [])])}>
+    <button className={`fx-kc ${t}`} onClick={onClick} data-tip={tip(c.label, [["How it is worked out", c.how || METHOD[c.id] || ""], ...(c.asAt ? [["As at", fmtDate(c.asAt)]] : [])])}>
       <span className="l">{c.label}<Ic n="right" s={12} /></span>
       <span className="v num">{val ?? <i className="na">{c.na ? "Not in the books monthly" : "Not available"}</i>}</span>
       <span className="d num">
@@ -119,7 +122,7 @@ export function Legend({ items, note }) {
 }
 
 // Waterfall from revenue to net profit. steps: [{k, v, total?}]
-export function Waterfall({ steps, onPick }) {
+export function Waterfall({ steps, onPick, fmt: short = rupees }) {
   const W = 720, H = 250, pl = 12, pr = 12, pt = 20, pb = 40;
   let run = 0; const bars = steps.map((s) => { const a = s.total ? 0 : run, b = s.total ? s.v : run + s.v; run = s.total ? s.v : run + s.v; return { ...s, a, b }; });
   const mx = Math.max(1, ...bars.flatMap((b) => [b.a, b.b])), mn = Math.min(0, ...bars.flatMap((b) => [b.a, b.b]));
