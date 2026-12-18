@@ -12,7 +12,7 @@ const USE_CASES = Math.max(...COMPANIES.map((c) => c.useCases));
 
 // A product chosen on the FlowIQ Agent page (/agent) arrives as ?product=<key>. After sign-in it is saved as the
 // user's product, the same record the dashboard's own product picker writes, so the dashboard opens it directly.
-const NAMES = { vcfo: "CFO Dashboard" };
+const NAMES = { vcfo: "CFO Dashboard", dpdp: "DPDP Execution" };
 const productName = (k) => NAMES[k] || PRODUCTS[k].name;
 function rememberProduct(userId, ws) {
   if (!ws || !userId) return;
