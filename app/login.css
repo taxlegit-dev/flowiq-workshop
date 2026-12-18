@@ -37,6 +37,10 @@
 /* ===== form panel ===== */
 .lg-main{display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vh,64px) clamp(20px,4vw,56px)}
 .lg-card{width:100%;max-width:440px;display:grid;gap:22px}
+.lg-prod{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lg-prod-back{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--mut);text-decoration:none;padding:4px 0}
+.lg-prod-back:hover{color:var(--accent)}
+.lg-prod-pill{font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid rgb(37 99 235 / .2);padding:3px 10px;border-radius:999px}
 .lg-head h2{font:650 28px/1.15 var(--display);letter-spacing:-.025em;margin:0}
 .lg-head p{margin:8px 0 0;color:var(--mut)}
 .lg-back{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}

@@ -3,11 +3,25 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { COMPANIES } from "@/lib/companies";
 import { inr } from "@/lib/engine";
+import { PRODUCTS, WORKSPACES, isStandalone } from "@/lib/workspaces";
 import "./login.css";
 
 const AT_STAKE = inr(COMPANIES.reduce((t, c) => t + c.atStake, 0));
 const ISSUES = COMPANIES.reduce((t, c) => t + c.findings, 0);
 const USE_CASES = Math.max(...COMPANIES.map((c) => c.useCases));
+
+// A product chosen on the FlowIQ Agent page (/agent) arrives as ?product=<key>. After sign-in it is saved as the
+// user's product, the same record the dashboard's own product picker writes, so the dashboard opens it directly.
+const NAMES = { vcfo: "CFO Dashboard" };
+const productName = (k) => NAMES[k] || PRODUCTS[k].name;
+function rememberProduct(userId, ws) {
+  if (!ws || !userId) return;
+  try {
+    const key = `flowiq:workspace:${userId}`, was = JSON.parse(localStorage.getItem(key) || "null");
+    const role = isStandalone(ws) ? null : was?.ws === ws && WORKSPACES[ws].roles.includes(was.role) ? was.role : WORKSPACES[ws].roles[0];
+    localStorage.setItem(key, JSON.stringify({ ws, role }));
+  } catch {}
+}
 
 const PATHS = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" /></>,
@@ -16,6 +30,7 @@ const PATHS = {
   building: <><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h7A1.5 1.5 0 0 1 15 4.5V21M15 9h3.5A1.5 1.5 0 0 1 20 10.5V21M3 21h18M8.5 7h3M8.5 11h3M8.5 15h3" /></>,
   check: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>,
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  back: <path d="M19 12H5m6 6-6-6 6-6" />,
   alert: <><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></>,
 };
 const Svg = ({ n, s = 18 }) => (
@@ -28,9 +43,12 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [saved, setSaved] = useState(null);
+  const [product, setProduct] = useState(null);
 
   useEffect(() => {
     try { const s = JSON.parse(localStorage.getItem("flowiq:user") || "null"); if (s?.token && s?.id) setSaved(s); } catch {}
+    const k = new URLSearchParams(window.location.search).get("product");
+    if (k && Object.hasOwn(PRODUCTS, k)) setProduct(k);
   }, []);
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
@@ -43,10 +61,12 @@ export default function Welcome() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not register.");
       localStorage.setItem("flowiq:user", JSON.stringify(j));
+      rememberProduct(j.id, product);
       router.push("/dashboard");
     } catch (x) { setErr(x.message); setBusy(false); }
   }
 
+  const pname = product ? productName(product) : "";
   const initials = saved?.name ? saved.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() : "";
 
   return (
@@ -74,15 +94,19 @@ export default function Welcome() {
 
       <section className="lg-main">
         <div className="lg-card">
+          {product && <div className="lg-prod">
+            <a href="/agent#products" className="lg-prod-back"><Svg n="back" s={16} />All products</a>
+            <span className="lg-prod-pill">{pname}</span>
+          </div>}
           <div className="lg-head">
-            <h2>Get your FlowIQ access</h2>
-            <p>Tell us a little about you and we&rsquo;ll open your FlowIQ workspace right away.</p>
+            <h2>{product ? `Get access to ${pname}` : "Get your FlowIQ access"}</h2>
+            <p>Tell us a little about you and we&rsquo;ll open {product ? `${pname} for you` : "your FlowIQ workspace"} right away.</p>
           </div>
 
           {saved && <>
-            <button type="button" className="lg-back" onClick={() => router.push("/dashboard")}>
+            <button type="button" className="lg-back" onClick={() => { rememberProduct(saved.id, product); router.push("/dashboard"); }}>
               <span className="av" aria-hidden="true">{initials || "·"}</span>
-              <span><b>Continue as {saved.name}</b><span>Already have access? Pick up where you left off</span></span>
+              <span><b>Continue as {saved.name}</b><span>{product ? `Already have access? Open ${pname}` : "Already have access? Pick up where you left off"}</span></span>
               <Svg n="arrow" />
             </button>
             <div className="lg-or">or get access with new details</div>
@@ -102,7 +126,7 @@ export default function Welcome() {
             <label className="lg-consent"><input type="checkbox" checked={f.consent} onChange={set("consent")} /> Send me product updates and follow-ups from FlowIQ on this email.</label>
             {err && <div className="lg-err" role="alert"><Svg n="alert" s={16} />{err}</div>}
             <button className="lg-btn" disabled={busy}>
-              {busy ? <><span className="lg-spin" aria-hidden="true" />Opening your workspace…</> : <>Open my FlowIQ workspace <Svg n="arrow" /></>}
+              {busy ? <><span className="lg-spin" aria-hidden="true" />Opening your workspace…</> : <>{product ? `Open ${pname}` : "Open my FlowIQ workspace"} <Svg n="arrow" /></>}
             </button>
             <p className="lg-note">Takes a few seconds. No password needed.</p>
           </form>

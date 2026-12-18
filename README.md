@@ -1,5 +1,6 @@
 # FlowIQ Automation · Workshop app (Next.js)
 
+- **/agent** FlowIQ Agent landing page: how the agent works, the use cases (counted from `lib/companies/catalogue.json` and the society checks) and each product. A product's button opens the sign-in page as `/?product=<key>`; after sign-in the dashboard opens that product directly (the choice is saved as `flowiq:workspace:<user>`, the same record the product picker writes).
 - **/** Welcome page and form. Each submission is saved to the **FlowIQ Workshop Contacts** Google Sheet through that sheet's own Apps Script web app.
 - **/dashboard** Three sample companies, picked from the dropdown in the header: Vardhan Home & Industrial (UC1–UC8), Kaveri Pumps & Valves (40 use cases, UC1–UC42 except UC9/UC35) and Aanya Kitchen & Home (UC9 Amazon reconciliation). Editable numbers, live KPIs and charts, the analysis behind every finding, approvals that show their impact, and test copies by email / WhatsApp.
 - **Download reports** (header): each company's MIS report (PDF: daily, weekly, monthly) and Actionable report (Excel: weekly, monthly), exactly as built by the FlowIQ Automation pipeline (`report_center.py`). Files live in `public/reports/<company>/`.
