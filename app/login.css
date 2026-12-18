@@ -11,7 +11,7 @@
 .lg :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 
 /* ===== brand panel ===== */
-.lg-side{position:relative;overflow:hidden;background:var(--g);color:#DFE7FF;padding:clamp(32px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.lg-side{position:relative;overflow:hidden;background:var(--g);color:#DFE7FF;padding:clamp(20px,6vh,64px) clamp(32px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:clamp(20px,4vh,40px)}
 .lg-side::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(620px 420px at 100% 0%,rgb(37 99 235 / .45),transparent 65%),radial-gradient(520px 380px at 0% 100%,rgb(91 140 255 / .18),transparent 65%)}
 .lg-side::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
@@ -22,19 +22,20 @@
 .lg-logo i{width:32px;height:32px;border-radius:9px;background:var(--g2);flex:none;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14)}
 .lg-logo i::before{content:"";position:absolute;inset:8px 7px 8px;background:linear-gradient(#8FB0FF,#8FB0FF) 0 100%/4px 45% no-repeat,linear-gradient(#B9CCFF,#B9CCFF) 50% 100%/4px 70% no-repeat,linear-gradient(#E8EFFE,#E8EFFE) 100% 100%/4px 100% no-repeat}
 .lg-logo small{font:500 12px var(--body);color:var(--gmut);letter-spacing:0;margin-left:2px;padding:2px 8px;border:1px solid rgb(255 255 255 / .16);border-radius:999px}
-.lg-copy h1{font:650 clamp(34px,4.2vw,52px)/1.05 var(--display);letter-spacing:-.03em;color:#fff;margin:0;max-width:15ch;text-wrap:balance}
+.lg-copy h1{font:650 clamp(32px,3.6vw,48px)/1.08 var(--display);letter-spacing:-.03em;color:#fff;margin:0;max-width:17ch;text-wrap:balance}
 .lg-copy p{margin:18px 0 0;color:var(--gmut);font-size:17px;max-width:40ch}
 .lg-facts{display:grid;gap:24px}
-.lg-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lg-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
 .lg-stats li{padding:14px 14px 12px;border:1px solid rgb(255 255 255 / .12);border-radius:12px;background:rgb(255 255 255 / .05)}
 .lg-stats b{display:block;font:650 24px/1.15 var(--display);color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-stats li:last-child b{color:#FBBF24}
 .lg-stats span{display:block;margin-top:4px;font-size:12.5px;color:var(--gmut)}
 .lg-trust{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px}
 .lg-trust li{display:flex;align-items:center;gap:10px}
 .lg-trust svg{flex:none;color:#8FB0FF}
 
 /* ===== form panel ===== */
-.lg-main{display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px) clamp(20px,4vw,56px)}
+.lg-main{display:flex;align-items:center;justify-content:center;padding:clamp(20px,5vh,64px) clamp(20px,4vw,56px)}
 .lg-card{width:100%;max-width:440px;display:grid;gap:22px}
 .lg-head h2{font:650 28px/1.15 var(--display);letter-spacing:-.025em;margin:0}
 .lg-head p{margin:8px 0 0;color:var(--mut)}
@@ -74,16 +75,26 @@
 @keyframes lg-spin{to{transform:rotate(360deg)}}
 .lg-note{margin:0;font-size:12.5px;color:var(--faint);text-align:center}
 
-/* ===== tablet ===== */
-@media (max-width:1100px){
-  .lg-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* ===== short laptop screens: keep everything on one screen ===== */
+@media (min-width:901px) and (max-height:760px){
+  .lg-copy h1{font-size:clamp(30px,3.4vw,42px)}
+  .lg-copy p{margin-top:10px;font-size:16px}
+  .lg-facts{gap:16px}
+  .lg-trust{display:none}
+  .lg-stats li{padding:10px 14px}
+  .lg-stats b{font-size:21px}
+  .lg-card{gap:16px}
+  .lg-form{gap:12px}
+  .lg-in input{min-height:42px;padding-top:9px;padding-bottom:9px}
+  .lg-btn{min-height:44px}
 }
+/* ===== tablet ===== */
 @media (max-width:900px){
   .lg{grid-template-columns:minmax(0,1fr);align-content:start}
   .lg-side{gap:24px;padding:28px clamp(20px,5vw,40px) 32px}
   .lg-copy h1{max-width:none;font-size:clamp(28px,6vw,38px)}
   .lg-copy p{font-size:15.5px;margin-top:10px}
-  .lg-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lg-stats{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
   .lg-trust{display:none}
   .lg-main{align-items:flex-start;padding-top:32px;padding-bottom:48px}
 }

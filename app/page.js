@@ -52,22 +52,22 @@ export default function Welcome() {
   return (
     <main className="lg">
       <section className="lg-side" aria-label="About FlowIQ Automation">
-        <div className="lg-logo"><i aria-hidden="true" />FlowIQ <small>Workshop</small></div>
+        <div className="lg-logo"><i aria-hidden="true" />FlowIQ Automation <small>Client access</small></div>
         <div className="lg-copy">
-          <h1>Welcome to FlowIQ Automation</h1>
-          <p>Every rupee at risk, found and fixed in one click.</p>
+          <h1>Find the leaks in your books before your auditor does.</h1>
+          <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
         </div>
         <div className="lg-facts">
           <ul className="lg-stats">
-            <li><b>{USE_CASES}</b><span>Use cases</span></li>
-            <li><b>{COMPANIES.length}</b><span>Companies</span></li>
-            <li><b>{ISSUES}</b><span>Issues found</span></li>
-            <li><b title={AT_STAKE}>{AT_STAKE}</b><span>At stake</span></li>
+            <li><b>{USE_CASES}</b><span>Ready-made checks</span></li>
+            <li><b>{COMPANIES.length}</b><span>Companies analysed</span></li>
+            <li><b>{ISSUES}</b><span>Red flags caught</span></li>
+            <li><b title={AT_STAKE}>{AT_STAKE}</b><span>Flagged for review</span></li>
           </ul>
           <ul className="lg-trust">
-            <li><Svg n="check" />Every figure comes from the books</li>
-            <li><Svg n="check" />Your sandbox lives in your own browser</li>
-            <li><Svg n="check" />Nothing is sent without your approval</li>
+            <li><Svg n="check" />Checks across sales, purchases and payments</li>
+            <li><Svg n="check" />Every flagged entry shown with the amount involved</li>
+            <li><Svg n="check" />You approve each fix; nothing changes without you</li>
           </ul>
         </div>
       </section>
@@ -75,34 +75,34 @@ export default function Welcome() {
       <section className="lg-main">
         <div className="lg-card">
           <div className="lg-head">
-            <h2>Start your sandbox</h2>
-            <p>Your own copy of a sample company&rsquo;s books.</p>
+            <h2>Get your FlowIQ access</h2>
+            <p>Tell us a little about you and we&rsquo;ll open your FlowIQ workspace right away.</p>
           </div>
 
           {saved && <>
             <button type="button" className="lg-back" onClick={() => router.push("/dashboard")}>
               <span className="av" aria-hidden="true">{initials || "·"}</span>
-              <span><b>Continue as {saved.name}</b><span>Pick up where you left off</span></span>
+              <span><b>Continue as {saved.name}</b><span>Already have access? Pick up where you left off</span></span>
               <Svg n="arrow" />
             </button>
-            <div className="lg-or">or start a new sandbox</div>
+            <div className="lg-or">or get access with new details</div>
           </>}
 
           <form className="lg-form" onSubmit={submit} aria-busy={busy}>
-            <div className="lg-f"><label htmlFor="n">Full name</label>
-              <div className="lg-in"><Svg n="user" /><input id="n" required value={f.name} onChange={set("name")} autoComplete="name" placeholder="Priya Sharma" /></div></div>
+            <div className="lg-f"><label htmlFor="n">Name</label>
+              <div className="lg-in"><Svg n="user" /><input id="n" required value={f.name} onChange={set("name")} autoComplete="name" placeholder="Your full name" /></div></div>
             <div className="lg-f"><label htmlFor="e">Email</label>
               <div className="lg-in"><Svg n="mail" /><input id="e" required type="email" value={f.email} onChange={set("email")} autoComplete="email" placeholder="you@company.com" /></div></div>
             <div className="lg-row">
               <div className="lg-f"><label htmlFor="m">Mobile</label>
-                <div className="lg-in"><Svg n="phone" /><input id="m" required type="tel" inputMode="tel" value={f.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="98765 43210" /></div></div>
+                <div className="lg-in"><Svg n="phone" /><input id="m" required type="tel" inputMode="tel" value={f.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="10-digit mobile" /></div></div>
               <div className="lg-f"><label htmlFor="c">Company <em>Optional</em></label>
-                <div className="lg-in"><Svg n="building" /><input id="c" value={f.company} onChange={set("company")} autoComplete="organization" placeholder="Your firm" /></div></div>
+                <div className="lg-in"><Svg n="building" /><input id="c" value={f.company} onChange={set("company")} autoComplete="organization" placeholder="Where you work" /></div></div>
             </div>
-            <label className="lg-consent"><input type="checkbox" checked={f.consent} onChange={set("consent")} /> I agree to receive workshop emails from FlowIQ at this address.</label>
+            <label className="lg-consent"><input type="checkbox" checked={f.consent} onChange={set("consent")} /> Send me product updates and follow-ups from FlowIQ on this email.</label>
             {err && <div className="lg-err" role="alert"><Svg n="alert" s={16} />{err}</div>}
             <button className="lg-btn" disabled={busy}>
-              {busy ? <><span className="lg-spin" aria-hidden="true" />Setting up…</> : <>Open my dashboard <Svg n="arrow" /></>}
+              {busy ? <><span className="lg-spin" aria-hidden="true" />Opening your workspace…</> : <>Open my FlowIQ workspace <Svg n="arrow" /></>}
             </button>
             <p className="lg-note">Takes a few seconds. No password needed.</p>
           </form>
