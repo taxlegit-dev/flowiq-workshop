@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "FlowIQ Automation · Workshop",
+  title: "FlowIQ Automation",
   description: "Every rupee at risk, found and fixed in one click.",
 };
 
