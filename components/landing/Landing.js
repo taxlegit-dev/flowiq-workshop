@@ -21,7 +21,7 @@ const STEPS = [
 const SOURCES = [["Tally", "Ledgers, vouchers and masters", "layers"], ["GSTR-2B", "Purchase credit from the GST portal", "file"], ["Bank and gateway", "Statements to match receipts", "wallet"], ["Amazon and MyGate", "Settlements and society collections", "receipt"], ["QuickBooks", "For clients in the US", "table"]];
 
 const PRODUCTS = [
-  { k: "bi", name: WORKSPACES.bi.name, wide: true, lead: "See where revenue comes from, what it costs to earn, and where margin is slipping.",
+  { k: "bi", name: WORKSPACES.bi.name, lead: "See where revenue comes from, what it costs to earn, and where margin is slipping.",
     caps: [["Performance", "revenue, growth, returns and collections by month"], ["Profitability", "revenue to net profit, by Tally group"], ["Costs and expenses", "where the money goes, head by head"], ["Management insights", "what crossed your watch levels, and what to do"]],
     cta: "Access dashboard", img: { w: 1080, h: 620, alt: "Business Intelligence: revenue by month with growth and share of period" } },
   { k: "dpdp", name: "DPDP Execution", lead: "The DPDP Act as a list of work, each item with an owner, a date and a proof.",
@@ -30,7 +30,7 @@ const PRODUCTS = [
   { k: "aoa", name: WORKSPACES.aoa.name, lead: "Society accounts the committee can follow and residents can trust.",
     caps: [["Dues and collections", "ageing by flat, with MyGate and bank matched"], ["Vendors and contracts", "manpower and AMC against what was billed"], ["Utilities", "electricity, DG and water, bill by bill"], ["Funds and investments", "sinking fund and fixed deposits"]],
     cta: "Explore product", img: { w: 1080, h: 760, alt: "AOA and RWA: the society's position with the points that need attention" } },
-  { k: "vcfo", name: "CFO Dashboard", wide: true, lead: "The whole financial position on one page, with the approvals that are waiting for you.",
+  { k: "vcfo", name: "CFO Dashboard", lead: "The whole financial position on one page, with the approvals that are waiting for you.",
     caps: [["Financial health", "profitability, liquidity, solvency and risk"], ["Working capital", "receivables, payables, stock and the cash cycle"], ["Margins", "gross, EBITDA and net, with the statements behind them"], ["Cash flow", "where cash came from and where it went"]],
     cta: "Access dashboard", img: { w: 1080, h: 760, alt: "CFO Dashboard: executive summary with revenue, profit, margin and cash" } },
   { k: "cpa", name: WORKSPACES.cpa.name, lead: "Every client's books, statements and checks, with maker and checker built in.",
@@ -98,6 +98,7 @@ function useSection() {
 export default function Landing({ data }) {
   const [set, setSet] = useState(0);
   const [area, setArea] = useState(1);
+  const [prod, setProd] = useState(PRODUCTS[0].k);
   const [menu, setMenu] = useState(false);
   const here = useSection();
   const total = data.sets.reduce((t, s) => t + s.count, 0);
@@ -130,14 +131,14 @@ export default function Landing({ data }) {
           </div>
         </section>
 
+        <div className="ag-tick" aria-hidden="true"><div>{[0, 1].map((k) => <ul key={k}>{data.sets.flatMap((x) => x.areas).map((a) => <li key={a.id + a.label}>{a.label}</li>)}</ul>)}</div></div>
+
         <section className="ag-show">
-          <div className="ag-wrap">
-            <div className="ag-show-shot"><Shot n="hero" w={1360} h={860} eager alt="The FlowIQ dashboard for a sample company: ₹5.48 crore at stake across 54 open issues, from Tally sync to approval" /></div>
+          <div className="ag-wrap ag-show-in">
             <p>In the books of {data.stats.companies} sample companies, the agent found <b>{data.stats.issues} issues</b> worth <b>{data.stats.atStake}</b>: overdue bills, duplicate bills from vendors, missing GST credit, credit limits crossed.</p>
+            <div className="ag-show-shot"><Shot n="hero" w={1360} h={860} eager alt="The FlowIQ dashboard for a sample company: ₹5.48 crore at stake across 54 open issues, from Tally sync to approval" /></div>
           </div>
         </section>
-
-        <div className="ag-tick" aria-hidden="true"><div>{[0, 1].map((k) => <ul key={k}>{data.sets.flatMap((x) => x.areas).map((a) => <li key={a.id + a.label}>{a.label}</li>)}</ul>)}</div></div>
 
         <section className="ag-how" id="how">
           <div className="ag-wrap">
@@ -169,9 +170,12 @@ export default function Landing({ data }) {
               <h2>Pick the product <em>your team needs.</em></h2>
               <p>The agent works underneath. Each product puts what it finds in front of a different team. Sign in and you land straight on its dashboard.</p>
             </div>
-            <div className="ag-grid">
+            <div className="ag-tabs" role="group" aria-label="Product">
+              {PRODUCTS.map((p) => <button key={p.k} aria-pressed={prod === p.k} aria-controls={`p-${p.k}`} onClick={() => setProd(p.k)}><Ic n={ICON[p.k]} s={18} />{p.name}</button>)}
+            </div>
+            <div className="ag-panel">
               {PRODUCTS.map((p) => (
-                <article key={p.k} id={`p-${p.k}`} className={`ag-prod ag-${p.k}${p.wide ? " wide" : ""}`}>
+                <article key={p.k} id={`p-${p.k}`} className={`ag-prod ag-${p.k}`} hidden={prod !== p.k}>
                   <div className="ag-prod-copy">
                     <h3><Ic n={ICON[p.k]} s={26} />{p.name}</h3>
                     <p>{p.lead}</p>
