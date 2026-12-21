@@ -70,7 +70,7 @@ export default function Welcome() {
   const initials = saved?.name ? saved.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() : "";
 
   return (
-    <main className="lg">
+    <main className="lg-root">
       <section className="lg-side" aria-label="About FlowIQ Automation">
         <div className="lg-logo"><i aria-hidden="true" />FlowIQ Automation <small>Client access</small></div>
         <div className="lg-copy">
