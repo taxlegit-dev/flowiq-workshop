@@ -72,9 +72,10 @@ export default function Welcome() {
   return (
     <main className="lg-root">
       <section className="lg-side" aria-label="About FlowIQ Automation">
-        <div className="lg-logo"><i aria-hidden="true" />FlowIQ Automation <small>Client access</small></div>
+        <img className="lg-art" src="/agent/bg.webp" alt="" width={1376} height={768} />
+        <div className="lg-logo"><i><img src="/agent/logo.webp" width={30} height={30} alt="" /></i>FLOWIQ <small>Client access</small></div>
         <div className="lg-copy">
-          <h1>Find the leaks in your books before your auditor does.</h1>
+          <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
           <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
         </div>
         <div className="lg-facts">
