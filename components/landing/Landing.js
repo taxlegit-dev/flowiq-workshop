@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WORKSPACES } from "@/lib/workspaces";
+import { Ic } from "@/components/fx/ui";
+import Preview, { Workflow } from "./Previews";
 
 const login = (k) => `/?product=${k}`;
 const money = (v) => (v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} Cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(2)} L` : `₹${Math.round(v).toLocaleString("en-IN")}`);
@@ -57,6 +59,9 @@ const PRODUCTS = [
     caps: [["Checks by process", "each check and its findings, process by process"], ["Evidence", "which sources were read and when they last synced"], ["Reports", "the same reports the business sees"], ["Read-only role", "auditors see everything and approve nothing"]],
     who: "Internal auditors, owners", cta: "Explore product" },
 ];
+
+// The same icons the product picker uses.
+const ICON = { vcfo: "wallet", bi: "pulse", aoa: "building", cpa: "users", audit: "shield", dpdp: "checkc" };
 
 // The step nearest the middle of the screen is the one being read.
 function useActiveStep(count) {
@@ -150,10 +155,14 @@ export default function Landing({ data }) {
 
         {/* ===== the agent ===== */}
         <section className="ag-how" id="how">
+          <div className="ag-wrap ag-how-head">
+            <p className="ag-label inv">01 · The agent</p>
+            <h2>From Tally to a decision, every day.</h2>
+            <Workflow total={total} />
+          </div>
           <div className="ag-wrap ag-split">
             <div className="ag-split-l">
-              <p className="ag-label inv">01 · The agent</p>
-              <h2>From Tally to a decision, every day.</h2>
+              <h3>Step by step</h3>
               <p>Four of the five steps run on their own. Your team steps in for the last one, and only there.</p>
               <ol className="ag-mini" aria-hidden="true">{STEPS.map((s, i) => <li key={s.t} className={active === i ? "on" : ""}>{s.t}</li>)}</ol>
             </div>
@@ -207,23 +216,22 @@ export default function Landing({ data }) {
               <p>Every product opens on the pages that team works in. Pick one, sign in, and you land on its dashboard.</p>
             </div>
             <div className="ag-plist">
-              {PRODUCTS.map((p, i) => (
+              {PRODUCTS.map((p) => (
                 <article key={p.k} id={`p-${p.k}`} className="ag-prod">
-                  <div className="ag-prod-name">
-                    <span className="ag-prod-n">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="ag-prod-copy">
+                    <span className="ag-prod-ic"><Ic n={ICON[p.k]} s={20} /></span>
                     <h3>{p.name}</h3>
-                    <p>{p.line}</p>
-                  </div>
-                  <div className="ag-prod-body">
+                    <p className="ag-prod-line">{p.line}</p>
                     <p className="ag-prod-lead">{p.lead}</p>
                     <ul>{p.caps.map(([h, d]) => <li key={h}><b>{h === "US client checks" ? `${data.usChecks} US client checks` : h}</b> {d}</li>)}</ul>
+                    <Link href={login(p.k)} className="ag-btn">{p.cta} <Arrow /></Link>
                   </div>
                   <div className="ag-prod-side">
+                    <Preview k={p.k} d={data.previews[p.k]} />
                     <dl>
                       <div><dt>For</dt><dd>{p.who}</dd></div>
-                      <div><dt>Sample</dt><dd>{data.samples[p.k].join(", ")}</dd></div>
+                      <div><dt>Sample data</dt><dd>{data.samples[p.k].join(", ")}</dd></div>
                     </dl>
-                    <Link href={login(p.k)} className="ag-btn">{p.cta} <Arrow /></Link>
                   </div>
                 </article>
               ))}
