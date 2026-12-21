@@ -1,14 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { COMPANIES } from "@/lib/companies";
+import { COMPANIES, READY_CHECKS } from "@/lib/companies";
 import { inr } from "@/lib/engine";
 import { PRODUCTS, WORKSPACES, isStandalone } from "@/lib/workspaces";
 import "./login.css";
 
 const AT_STAKE = inr(COMPANIES.reduce((t, c) => t + c.atStake, 0));
 const ISSUES = COMPANIES.reduce((t, c) => t + c.findings, 0);
-const USE_CASES = Math.max(...COMPANIES.map((c) => c.useCases));
 
 // A product chosen on the FlowIQ Agent page (/agent) arrives as ?product=<key>. After sign-in it is saved as the
 // user's product, the same record the dashboard's own product picker writes, so the dashboard opens it directly.
@@ -80,7 +79,7 @@ export default function Welcome() {
         </div>
         <div className="lg-facts">
           <ul className="lg-stats">
-            <li><b>{USE_CASES}</b><span>Ready-made checks</span></li>
+            <li><b>{READY_CHECKS}</b><span>Ready-made checks</span></li>
             <li><b>{COMPANIES.length}</b><span>Companies analysed</span></li>
             <li><b>{ISSUES}</b><span>Red flags caught</span></li>
             <li><b title={AT_STAKE}>{AT_STAKE}</b><span>Flagged for review</span></li>
