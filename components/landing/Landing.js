@@ -7,8 +7,8 @@ import { WORKSPACES } from "@/lib/workspaces";
 import { Ic } from "@/components/fx/ui";
 
 const login = (k) => `/?product=${k}`;
-const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const Mark = () => <i className="ag-mark" aria-hidden="true"><b /><b /><b /></i>;
+const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>;
+const Mark = () => <i className="ag-mark"><img src="/agent/logo.webp" width="30" height="30" alt="" /></i>;
 const Shot = ({ n, w, h, alt, eager }) => <img src={`/agent/${n}.webp`} width={w} height={h} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />;
 
 const STEPS = [
@@ -82,10 +82,24 @@ function How() {
   );
 }
 
+const NAV = [["top", "Home"], ["how", "How it works"], ["checks", "Use cases"], ["products", "Products"]];
+// The section under the middle of the screen, for the highlighted menu item.
+function useSection() {
+  const [here, setHere] = useState("top");
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setHere(e.target.id); }), { rootMargin: "-45% 0px -50% 0px" });
+    NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+  return here;
+}
+
 export default function Landing({ data }) {
   const [set, setSet] = useState(0);
   const [area, setArea] = useState(1);
   const [menu, setMenu] = useState(false);
+  const here = useSection();
   const total = data.sets.reduce((t, s) => t + s.count, 0);
   const S = data.sets[set], A = S.areas[Math.min(area, S.areas.length - 1)];
   const close = () => setMenu(false);
@@ -94,41 +108,40 @@ export default function Landing({ data }) {
     <div className="ag">
       <header className="ag-top">
         <div className="ag-wrap ag-top-in">
-          <a href="#top" className="ag-logo"><Mark />FlowIQ</a>
+          <a href="#top" className="ag-logo"><Mark />FLOWIQ</a>
           <nav className={`ag-nav${menu ? " open" : ""}`} aria-label="Sections">
-            <a href="#how" onClick={close}>How it works</a>
-            <a href="#checks" onClick={close}>Use cases</a>
-            <a href="#products" onClick={close}>Products</a>
-            <Link href="/" onClick={close}>Sign in</Link>
+            {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className={here === id ? "on" : ""} aria-current={here === id ? "true" : undefined} onClick={close}>{label}</a>)}
+            <Link href="/" className="ag-nav-in" onClick={close}>Log in</Link>
           </nav>
-          <a href="#products" className="ag-btn white sm">Get access</a>
+          <Link href="/" className="ag-login">Log in</Link>
+          <a href="#products" className="ag-btn sm">Get access <Arrow /></a>
           <button className="ag-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}><span /><span /></button>
         </div>
       </header>
 
-      <main id="top">
-        <section className="ag-hero">
-          <div className="ag-wrap">
-            <div className="ag-hero-in">
-              <h1>Find the leaks in your books before your auditor does.</h1>
-              <div>
-                <p>The FlowIQ Agent reads your Tally books every day, runs {total} checks, and brings you each problem with the amount at stake. You approve the fix.</p>
-                <div className="ag-cta"><a href="#products" className="ag-btn white">Choose a product <Arrow /></a><a href="#how" className="ag-link">See how it works</a></div>
-              </div>
-            </div>
-            <div className="ag-hero-shot"><Shot n="hero" w={1360} h={860} eager alt="The FlowIQ dashboard for a sample company: ₹5.48 crore at stake across 54 open issues, from Tally sync to approval" /></div>
+      <main>
+        <section className="ag-hero" id="top">
+          <img className="ag-hero-bg" src="/agent/bg.webp" alt="" width={1376} height={768} fetchPriority="high" />
+          <div className="ag-hero-in">
+            <span className="ag-badge"><Ic n="spark" s={17} />FlowIQ Agent for Tally</span>
+            <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
+            <p>The FlowIQ Agent reads your Tally books every day, runs {total} checks, and brings you each problem with the amount at stake. You approve the fix.</p>
+            <div className="ag-cta"><a href="#products" className="ag-btn">Choose a product <Arrow /></a><a href="#how" className="ag-link">See how it works <Arrow /></a></div>
           </div>
         </section>
 
-        <section className="ag-say">
+        <section className="ag-show">
           <div className="ag-wrap">
+            <div className="ag-show-shot"><Shot n="hero" w={1360} h={860} eager alt="The FlowIQ dashboard for a sample company: ₹5.48 crore at stake across 54 open issues, from Tally sync to approval" /></div>
             <p>In the books of {data.stats.companies} sample companies, the agent found <b>{data.stats.issues} issues</b> worth <b>{data.stats.atStake}</b>: overdue bills, duplicate bills from vendors, missing GST credit, credit limits crossed.</p>
           </div>
         </section>
 
+        <div className="ag-tick" aria-hidden="true"><div>{[0, 1].map((k) => <ul key={k}>{data.sets.flatMap((x) => x.areas).map((a) => <li key={a.id + a.label}>{a.label}</li>)}</ul>)}</div></div>
+
         <section className="ag-how" id="how">
           <div className="ag-wrap">
-            <h2>The agent does the checking. Your team makes the call.</h2>
+            <h2>The agent does the checking. <em>Your team makes the call.</em></h2>
             <How />
           </div>
         </section>
@@ -136,7 +149,7 @@ export default function Landing({ data }) {
         <section className="ag-checks" id="checks">
           <div className="ag-wrap">
             <div className="ag-checks-head">
-              <h2>{total} checks, ready on day one</h2>
+              <h2>{total} checks, <em>ready on day one.</em></h2>
               <div className="ag-seg" role="group" aria-label="Type of organisation">
                 {data.sets.map((s, i) => <button key={s.id} aria-pressed={set === i} onClick={() => { setSet(i); setArea(0); }}>{s.label} <span>{s.count}</span></button>)}
               </div>
@@ -153,7 +166,7 @@ export default function Landing({ data }) {
         <section className="ag-prods" id="products">
           <div className="ag-wrap">
             <div className="ag-prods-head">
-              <h2>Pick the product your team needs</h2>
+              <h2>Pick the product <em>your team needs.</em></h2>
               <p>The agent works underneath. Each product puts what it finds in front of a different team. Sign in and you land straight on its dashboard.</p>
             </div>
             <div className="ag-grid">
@@ -175,7 +188,7 @@ export default function Landing({ data }) {
 
         <section className="ag-end">
           <div className="ag-wrap ag-end-in">
-            <h2>Start with your own team.</h2>
+            <h2>Start with <em>your own team.</em></h2>
             <ul>{PRODUCTS.map((p) => <li key={p.k}><Link href={login(p.k)}><Ic n={ICON[p.k]} s={22} /><span>{p.name}</span><Arrow /></Link></li>)}</ul>
           </div>
         </section>
@@ -183,7 +196,7 @@ export default function Landing({ data }) {
 
       <footer className="ag-foot">
         <div className="ag-wrap ag-foot-in">
-          <span className="ag-logo"><Mark />FlowIQ</span>
+          <span className="ag-logo"><Mark />FLOWIQ</span>
           <span>Reads your books. Acts only when you approve.</span>
           <Link href="/">Sign in</Link>
         </div>
