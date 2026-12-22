@@ -28,7 +28,7 @@ export default function Legal({ k }) {
       <main className="lgl-wrap lgl-main">
         <span className="lgl-eyebrow">LEGAL</span>
         <h1>{P.title}</h1>
-        <p className="lgl-meta">Last updated: {UPDATED}</p>
+        <p className="lgl-meta">Last updated: {P.updated || UPDATED}</p>
         <p className="lgl-intro">{P.intro}</p>
         {P.clauses.map((c) => (
           <section key={c.h} className="lgl-clause">

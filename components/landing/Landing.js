@@ -15,11 +15,62 @@ const Mark = () => <i className="ag-mark"><img src="/agent/logo.webp" width="30"
 const Shot = ({ n, w, h, alt, eager }) => <img src={`/agent/${n}.webp`} width={w} height={h} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />;
 
 const STEPS = [
-  { t: "Connect", d: "Reads Tally directly, plus the files beside it. It only reads; nothing is written back to your books." },
+  { t: "Connect", d: "Reads Tally directly, plus the files beside it. By default it only reads: nothing is written to Tally unless you turn that on for a company.", draw: "sources" },
   { t: "Analyse", d: "Runs every check on every entry, not a sample. Each finding names its party, its vouchers and the amount.", img: { n: "s-find", w: 1080, h: 500, alt: "Findings listed by amount, with the area each belongs to" } },
   { t: "Sync daily", d: "Reads the books again each day, so balances, dues and findings stay current without an export.", img: { n: "s-sync", w: 1048, h: 506, alt: "Sync status: 4,287 vouchers read, 54 issues found and waiting for approval" } },
   { t: "Review", d: "See profitability, liquidity and working capital next to the discrepancies that affect them.", img: { n: "s-review", w: 1080, h: 560, alt: "Financial health measures, each marked healthy, watch or for information" } },
-  { t: "Approve", d: "An accountant prepares, a manager approves, and only then does a reminder, query or correction go out.", tall: true, img: { n: "s-approve", w: 760, h: 760, alt: "One finding opened for approval, with the reason and its effect on the numbers" } },
+  { t: "Approve", d: "An accountant prepares, a manager approves. You see the exact message before it goes. Nothing goes out without your yes.", tall: true, img: { n: "s-approve", w: 760, h: 760, alt: "One finding opened for approval, with the reason and its effect on the numbers" } },
+  { t: "Send and follow up", d: "Once approved, FlowIQ sends it by email or WhatsApp. It reads replies to its emails, so a promise to pay or a dispute pauses the reminders. Each next reminder waits for your approval too.", draw: "follow" },
+  { t: "Close", d: "An item closes only when Tally shows the receipt, reversal or credit note. Done means it's in your books.", draw: "close" },
+];
+// What happens after approval, drawn rather than shown as a screenshot. The party and figures are an example.
+const Follow = () => (
+  <div className="ag-flow">
+    <div className="ag-msg">
+      <div className="ag-msg-h"><Ic n="mail" s={18} /><b>To: Accounts, Sharma Traders</b><span className="ag-chip ok"><Ic n="check" s={14} />Approved · sent</span></div>
+      <p>Invoice SI/2431 for ₹1,84,500 was due on 12 November. Could you let us know when it will be paid?</p>
+    </div>
+    <div className="ag-reply"><Ic n="chat" s={18} /><p>“We will pay by Friday, 19 December.”</p></div>
+    <ul className="ag-after">
+      <li><Ic n="clock" s={16} /><span>Promise to pay noted. Reminders paused until 20 December.</span></li>
+      <li><Ic n="file" s={16} /><span>Next reminder drafted. It waits for your approval.</span></li>
+    </ul>
+    <small>Example</small>
+  </div>
+);
+const TRAIL = [["Found", "Overdue 38 days"], ["Approved", "By the manager"], ["Sent", "Email, 10 Dec"], ["Reply", "Will pay by 19 Dec"], ["In Tally", "Receipt Rcpt/1187, 19 Dec"]];
+const Closed = () => (
+  <div className="ag-flow">
+    <div className="ag-msg">
+      <div className="ag-msg-h"><Ic n="coin" s={18} /><b>Overdue: Sharma Traders · ₹1,84,500</b><span className="ag-chip ok"><Ic n="checkc" s={14} />Closed</span></div>
+      <ol className="ag-trail">{TRAIL.map(([h, d]) => <li key={h}><b>{h}</b><span>{d}</span></li>)}</ol>
+    </div>
+    <small>Example</small>
+  </div>
+);
+const DRAW = { sources: () => <Sources />, follow: Follow, close: Closed };
+// How the work differs from an AI chat tool and from reports and spreadsheets, and where the data goes. Only what the agent does today.
+// The first row's FlowIQ text takes the number of checks.
+const VS = [
+  ["Finding problems", "Only what you ask about, in the files you paste in", "You read the reports and spot the issue yourself", (n) => `Runs ${n} checks on every entry, every day`],
+  ["The amounts", "Worked out by the AI, so you check them", "Correct, but you work out what is wrong", "Rules calculate each amount; AI only reviews the finding"],
+  ["Your rules", "Explained again in every chat", "The same view for every customer", "Credit periods and limits set for each company"],
+  ["Following up", "Writes a draft; you send it and chase", "You write, send and chase", "Sends after your approval, then follows up"],
+  ["Knowing it's done", "Forgotten when the chat ends", "Tracked by hand in a sheet", "Closes when Tally shows the receipt"],
+  ["Your data", "Exported and uploaded by you", "Exported to spreadsheets", "Read from Tally on your computer; nothing to export"],
+];
+const DATA = [
+  ["Installed on your computer", "A small Windows program reads TallyPrime and stores your data on your computer.", "db"],
+  ["Encrypted working copy", "For each run, an encrypted copy goes to FlowIQ's engine to run the checks. The results come back to your computer, and we delete our copy.", "shield"],
+  ["No figures in our database", "FlowIQ's own database holds no amounts or party names.", "table"],
+  ["Not used to train AI", "Your data is not used to train AI.", "spark"],
+  ["Only what you choose", "It reads only the folders you choose.", "layers"],
+];
+const FAQ = [
+  ["Does FlowIQ change my Tally?", "Not by default. It only reads, unless you turn on entries for a company."],
+  ["Who sends the messages?", "FlowIQ sends them, but only after you approve each one, including every follow-up."],
+  ["Is my data used to train AI?", "No."],
+  ["When is an issue marked done?", "When Tally shows the money: a receipt, reversal or credit note."],
 ];
 const SOURCES = [["Tally", "Ledgers, vouchers and masters", "layers"], ["GSTR-2B", "Purchase credit from the GST portal", "file"], ["Bank and gateway", "Statements to match receipts", "wallet"], ["Amazon and MyGate", "Settlements and society collections", "receipt"], ["QuickBooks", "For clients in the US", "table"]];
 
@@ -79,11 +130,14 @@ function How() {
         ))}
       </ol>
       <div className="ag-stage" id="ag-stage">
-        {STEPS.map((s, i) => <div key={s.t} className={`ag-pic${i === at ? " on" : ""}${s.tall ? " tall" : ""}${s.img ? "" : " draw"}`} aria-hidden={i !== at}>{s.img ? <Shot {...s.img} /> : <Sources />}</div>)}
+        {STEPS.map((s, i) => <div key={s.t} className={`ag-pic${i === at ? " on" : ""}${s.tall ? " tall" : ""}${s.img ? "" : " draw"}`} aria-hidden={i !== at}>{s.img ? <Shot {...s.img} /> : DRAW[s.draw]()}</div>)}
       </div>
     </div>
   );
 }
+
+// The hero's short version of the steps: from reading Tally to the closed item.
+const LOOP = [["Reads Tally daily", "sync"], ["Finds issues", "alert"], ["Sends reminders you approve", "mail"], ["Closes when Tally confirms", "checkc"]];
 
 const NAV = [["top", "Home"], ["how", "How it works"], ["checks", "Use cases"], ["products", "Products"]];
 // The section under the middle of the screen, for the highlighted menu item.
@@ -129,7 +183,8 @@ export default function Landing({ data }) {
           <div className="ag-hero-in">
             <span className="ag-badge"><Ic n="spark" s={17} />FlowIQ Agent for Tally</span>
             <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
-            <p>The FlowIQ Agent reads your Tally books every day, runs {total} checks, and brings you each problem with the amount at stake. You approve the fix.</p>
+            <p>{total} checks on your Tally books, every day. Nothing goes out without your yes.</p>
+            <ol className="ag-loop" aria-label="What the agent does">{LOOP.map(([t, ic]) => <li key={t}><Ic n={ic} s={18} />{t}</li>)}</ol>
             <div className="ag-cta"><a href="#products" className="ag-btn">Choose a product <Arrow /></a><a href="#how" className="ag-link">See how it works <Arrow /></a></div>
           </div>
         </section>
@@ -150,6 +205,25 @@ export default function Landing({ data }) {
           </div>
         </section>
 
+        <section className="ag-why" id="why">
+          <div className="ag-wrap">
+            <h2>Not another chatbot. <em>Not another report.</em></h2>
+            <p className="ag-why-p">An AI chat tool answers questions. Reports show balances. FlowIQ does the checking and the chasing, and you make the call.</p>
+            <div className="ag-vs" role="table" aria-label="FlowIQ compared with AI chat tools and with reports and spreadsheets">
+              <div className="ag-vs-h" role="row"><span role="columnheader" /><span role="columnheader"><Ic n="chat" s={18} />AI chat tools</span><span role="columnheader"><Ic n="table" s={18} />Reports and spreadsheets</span><span role="columnheader" className="us"><Mark />FlowIQ</span></div>
+              {VS.map(([h, ai, rep, us]) => (
+                <div className="ag-vs-r" role="row" key={h}>
+                  <b role="rowheader">{h}</b>
+                  <span role="cell" data-k="AI chat tools">{ai}</span>
+                  <span role="cell" data-k="Reports and spreadsheets">{rep}</span>
+                  <span role="cell" className="us"><Ic n="checkc" s={18} />{typeof us === "function" ? us(total) : us}</span>
+                </div>
+              ))}
+            </div>
+            <p className="ag-why-end">No exports, no spreadsheets, no chasing by hand. <b>You approve; FlowIQ does the rest.</b></p>
+          </div>
+        </section>
+
         <section className="ag-checks" id="checks">
           <div className="ag-wrap">
             <div className="ag-checks-head">
@@ -164,6 +238,13 @@ export default function Landing({ data }) {
             <dl className="ag-list" key={`${S.id}-${A.id}`}>
               {A.checks.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.how}</dd></div>)}
             </dl>
+          </div>
+        </section>
+
+        <section className="ag-data" id="data">
+          <div className="ag-wrap">
+            <h2>Where your data goes, <em>step by step.</em></h2>
+            <ul className="ag-cards five">{DATA.map(([h, d, ic]) => <li key={h}><Ic n={ic} s={22} /><h3>{h}</h3><p>{d}</p></li>)}</ul>
           </div>
         </section>
 
@@ -193,9 +274,16 @@ export default function Landing({ data }) {
           </div>
         </section>
 
+        <section className="ag-faq">
+          <div className="ag-wrap ag-faq-in">
+            <h2>Questions <em>people ask first.</em></h2>
+            <div>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+          </div>
+        </section>
+
         <section className="ag-end">
           <div className="ag-wrap ag-end-in">
-            <h2>Start with <em>your own team.</em></h2>
+            <div><h2>Start with <em>your own team.</em></h2><p className="ag-end-p">You say yes. FlowIQ does the rest of the chasing.</p></div>
             <ul>{PRODUCTS.map((p) => <li key={p.k}><Link href={login(p.k)}><Ic n={ICON[p.k]} s={22} /><span>{p.name}</span><Arrow /></Link></li>)}</ul>
           </div>
         </section>
