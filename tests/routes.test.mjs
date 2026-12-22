@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PRODUCTS, ROLES, WORKSPACES, landingFor, navFor } from "../lib/workspaces.js";
 import { NAV } from "../lib/dpdp/model.js";
-import { AREA, SLUG, dpdpPage, dpdpPath, legacyPath, loginFor, menuOf, parsePage, parsePath, pathFor, productPath, roleFor, safeNext, slug, wsOf } from "../lib/routes.js";
+import { AREA, DPDP_SITE, SLUG, dpdpMode, dpdpPage, dpdpPath, legacyPath, loginFor, menuOf, parsePage, parsePath, pathFor, productPath, roleFor, safeNext, slug, wsOf } from "../lib/routes.js";
 
 const segs = (p) => p.split("/").filter(Boolean);
 const stateOf = (n) => (n.soon ? { view: "soon", sec: n.id, area: null } : n.area ? { view: "area", sec: "", area: n.area } : { view: n.go[0], sec: n.go[1] || "", area: null });
@@ -80,9 +80,20 @@ test("DPDP Execution: each menu page has its own address", () => {
     assert.ok(!seen.has(p), p); seen.add(p);
     assert.equal(dpdpPage(NAV, parsePath(p).segs), n.id, p);
   }
-  assert.equal(dpdpPath(NAV, "all"), "/dpdp");
+  assert.equal(dpdpPath(NAV, "all"), "/dpdp/dashboard");
   assert.equal(dpdpPath(NAV, "people"), "/dpdp/people-and-data");
   assert.equal(dpdpPage(NAV, ["nothing"]), null);
+  assert.equal(dpdpPage(NAV, []), null);
+});
+
+test("DPDP opens on two options, with the readiness check at its own address", () => {
+  assert.deepEqual(dpdpMode(NAV, []), { mode: "choose" });
+  assert.deepEqual(dpdpMode(NAV, ["readiness"]), { mode: "site" });
+  assert.equal(DPDP_SITE, "/dpdp/readiness");
+  assert.deepEqual(dpdpMode(NAV, ["dashboard"]), { mode: "board", page: "all" });
+  assert.deepEqual(dpdpMode(NAV, ["website-check"]), { mode: "board", page: "site" });
+  assert.equal(dpdpMode(NAV, ["nothing"]), null);
+  for (const n of NAV) assert.notEqual(dpdpPath(NAV, n.id), DPDP_SITE);
 });
 
 test("old dashboard links open the same page at its new address", () => {

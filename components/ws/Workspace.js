@@ -29,7 +29,7 @@ import { goTo, useAddress } from "@/lib/useAddress";
 import "./fx.css";
 import "./ws.css";
 
-const Dpdp = dynamic(() => import("@/components/dpdp/Dpdp"), { ssr: false });   // loaded only when the product is opened
+const Dpdp = dynamic(() => import("@/components/dpdp/Home"), { ssr: false });   // loaded only when the product is opened; it offers the dashboard or a website check
 const UsClient = dynamic(() => import("@/components/cpa/UsClient"), { ssr: false });   // CPA & Advisory only: a client with US books and its own pages
 
 const days = (n) => `${Number(n).toFixed(1)} days`;
