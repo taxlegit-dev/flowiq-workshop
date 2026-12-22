@@ -6,6 +6,8 @@ import D from "@/lib/us/alderbrook.json";
 import { effect, findings, freshUs, mdy, reports, short } from "@/lib/us/model";
 import { ROLES, WORKSPACES, canApprove, itemFor, navForClient, ownAllowed, ownClient } from "@/lib/workspaces";
 import { companyMeta } from "@/lib/companies";
+import { parsePage, parsePath, pathFor } from "@/lib/routes";
+import { useAddress } from "@/lib/useAddress";
 import Soon from "../ws/Soon";
 import { Ic, Tip, initials } from "../fx/ui";
 import { downloadCSV } from "../fx/fin/kit";
@@ -22,7 +24,17 @@ export default function UsClient({ co, user, demo, role, emails, maxEmails, waLi
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(state)); } catch {} }, [key, state]);
   const can = (v, s = "") => !!VIEWS[v]?.includes(s) && ownAllowed(nav, role, v, s);
   const home = nav.find((n) => n.id === W.land);
-  const [at, setAt] = useState(() => { const [v, s = ""] = window.location.hash.slice(1).split("/"); return can(v, s) ? [v, s] : ["hub", ""]; });
+  // The page an address names (/cpa/receivables, /cpa/client-overview ...), if this role may open it.
+  const ws = ownClient(co).ws;
+  const fromPath = (p) => {
+    const r = parsePath(p), st = r?.ws === ws ? parsePage(ws, r.segs) : null;
+    if (!st) return null;
+    if (st.land) return ["hub", ""];
+    if (st.view === "soon") return nav.some((n) => n.soon && n.id === st.sec) ? ["soon", st.sec] : null;
+    const v = st.view, s = v === "area" ? st.area : st.sec;
+    return can(v, s) ? [v, s] : null;
+  };
+  const [at, setAt] = useState(() => fromPath(window.location.pathname) || ["hub", ""]);
   const [view, sec] = at;
   const [period, setPeriod] = useState("ytd"), [seg, setSeg] = useState("todo"), [area, setArea] = useState(null), [uc, setUc] = useState(null);
   const [openF, setOpenF] = useState(null), [menu, setMenu] = useState(false), [dl, setDl] = useState(false), [kp, setKp] = useState(false), [toast, setToast] = useState(""), timer = useRef(null);
@@ -33,8 +45,12 @@ export default function UsClient({ co, user, demo, role, emails, maxEmails, waLi
   const go = (v, s = "") => { if (!can(v, s)) return say(`${ROLES[role].name} cannot open that page.`); if (v === "hub") { setSeg("todo"); setArea(null); setUc(null); } show(v, s); };
   const toHub = (a, u) => { setSeg("todo"); setArea(a); setUc(u || null); show("hub"); };
   const item = (n) => (n.soon ? show("soon", n.id) : n.area ? go("area", n.area) : go(n.go[0], n.go[1]));
-  useEffect(() => { if (view === "soon") return; const h = `#${view}${sec ? "/" + sec : ""}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [view, sec]);
-  useEffect(() => { const f = () => { const [v, s = ""] = window.location.hash.slice(1).split("/"); if (can(v, s)) setAt([v, s]); }; window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }); // eslint-disable-line react-hooks/exhaustive-deps
+  useAddress(pathFor(ws, nav, home, view, view === "area" ? "" : sec, view === "area" ? sec : null), (p) => {
+    if (parsePath(p)?.ws !== ws) return;
+    const a = fromPath(p);
+    if (!a) return false;
+    setOpenF(null); setMenu(false); setAt(a);
+  });
   useEffect(() => { const f = (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setKp((x) => !x); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, []);
 
   function mark(ids, label) {

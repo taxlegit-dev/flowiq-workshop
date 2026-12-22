@@ -4,9 +4,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WORKSPACES } from "@/lib/workspaces";
+import { SLUG } from "@/lib/routes";
 import { Ic } from "@/components/fx/ui";
+import { COMPANY, LEGAL, PHONE, SOCIAL } from "@/lib/contact";
+import Reach, { Glyph } from "./Reach";
 
-const login = (k) => `/?product=${k}`;
+const login = (k) => `/login?product=${SLUG[k]}`;
 const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>;
 const Mark = () => <i className="ag-mark"><img src="/agent/logo.webp" width="30" height="30" alt="" /></i>;
 const Shot = ({ n, w, h, alt, eager }) => <img src={`/agent/${n}.webp`} width={w} height={h} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />;
@@ -112,10 +115,10 @@ export default function Landing({ data }) {
           <a href="#top" className="ag-logo"><Mark />FLOWIQ</a>
           <nav className={`ag-nav${menu ? " open" : ""}`} aria-label="Sections">
             {NAV.map(([id, label]) => <a key={id} href={`#${id}`} className={here === id ? "on" : ""} aria-current={here === id ? "true" : undefined} onClick={close}>{label}</a>)}
-            <Link href="/" className="ag-nav-in" onClick={close}>Log in</Link>
+            <Link href="/login" className="ag-nav-in" onClick={close}>Log in</Link>
           </nav>
-          <Link href="/" className="ag-login">Log in</Link>
-          <a href="#products" className="ag-btn sm">Get access <Arrow /></a>
+          <Link href="/login" className="ag-login">Log in</Link>
+          <a href="#products" className="ag-btn sm">Explore Products<Arrow/></a>
           <button className="ag-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}><span /><span /></button>
         </div>
       </header>
@@ -186,7 +189,7 @@ export default function Landing({ data }) {
                 </article>
               ))}
             </div>
-            <p className="ag-note">Screens show the sample companies that come with each product.</p>
+            {/* <p className="ag-note">Screens show the sample companies that come with each product.</p> */}
           </div>
         </section>
 
@@ -200,11 +203,21 @@ export default function Landing({ data }) {
 
       <footer className="ag-foot">
         <div className="ag-wrap ag-foot-in">
-          <span className="ag-logo"><Mark />FLOWIQ</span>
-          <span>Reads your books. Acts only when you approve.</span>
-          <Link href="/">Sign in</Link>
+          <div className="ag-foot-brand">
+            <span className="ag-logo"><Mark />FLOWIQ</span>
+            <p>Reads your books. Acts only when you approve.</p>
+          </div>
+          {[["Legal", LEGAL]].map(([h, links]) => (
+            <nav key={h} aria-label={h}><h3>{h}</h3><ul>{links.map(([l, u]) => <li key={l}>{u.startsWith("/") ? <Link href={u}>{l}</Link> : <a href={u} target="_blank" rel="noopener">{l}</a>}</li>)}</ul></nav>
+          ))}
+          <div><h3>Social</h3><ul className="ag-soc">{SOCIAL.map(([l, u, n]) => <li key={n}><a href={u} target="_blank" rel="noopener noreferrer" aria-label={`FlowIQ on ${l}`} title={l}><Glyph n={n} /></a></li>)}</ul></div>
+        </div>
+        <div className="ag-wrap ag-foot-low">
+          <span>Call or WhatsApp <a href={PHONE.tel}>{PHONE.label}</a></span>
+          <Link href="/login">Sign in</Link>
         </div>
       </footer>
+      <Reach />
     </div>
   );
 }
