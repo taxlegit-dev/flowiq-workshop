@@ -8,11 +8,11 @@ import { NAV, apply, canReset, daysLeft, fresh, merge, plainName, queue, settle,
 import { PAGES } from "./pages";
 import { PANELS } from "./panels";
 import { saveText } from "./kit";
-import { dpdpPage, dpdpPath, parsePath } from "@/lib/routes";
+import { dpdpMode, dpdpPage, dpdpPath, parsePath } from "@/lib/routes";
 import { useAddress } from "@/lib/useAddress";
 import "./dpdp.css";
 
-// The page an address names: /dpdp is All companies, /dpdp/do-next, /dpdp/people-and-data ... (lib/routes.js).
+// The page an address names: /dpdp/dashboard is All companies, /dpdp/do-next, /dpdp/people-and-data ... (lib/routes.js).
 const pageAt = (p) => { const r = parsePath(p); return r?.ws === "dpdp" ? dpdpPage(NAV, r.segs) : null; };
 const pageIn = () => (typeof window === "undefined" ? null : pageAt(window.location.pathname)) || "all";
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
@@ -41,9 +41,12 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
   const stop = () => { timers.current.forEach(clearTimeout); timers.current.clear(); };
   useEffect(() => () => { stop(); clearTimeout(toastT.current); }, []);
   useAddress(dpdpPath(NAV, page), (p) => {
-    if (parsePath(p)?.ws !== "dpdp") return;
-    const id = pageAt(p);
-    if (!id) return false;
+    const at = parsePath(p);
+    if (at?.ws !== "dpdp") return;
+    const m = dpdpMode(NAV, at.segs);
+    if (!m) return false;
+    if (m.mode !== "board") return;   // the two options or the readiness check: components/dpdp/Home.js shows them
+    const id = m.page;
     setMenu(false); setPanel(null); setFocus(""); setArm(""); setPage(id);
   });
 

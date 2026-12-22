@@ -13,7 +13,8 @@
   - Rules, queue, actions and reports: `lib/dpdp/model.js`. Message, notice and report texts: `lib/dpdp/texts.js`. Tally file scan (CSV or Masters XML, read in the browser, never uploaded): `lib/dpdp/scan.js`. Screens: `components/dpdp/` (`pages.js`, side panels in `panels.js`).
   - **Documents, Website check, Company details** (`components/dpdp/library.js`): 29 pre-filled DPDP documents (`lib/dpdp/library.js`), a check of a web page against DPDP duties that runs in the browser (`lib/dpdp/site.js`), and the details both use. Documents are view only: `VIEW_ONLY` in `components/dpdp/library.js`. `NEXT_PUBLIC_FLOWIQ_CONTACT` shows the "Ask the FlowIQ team" button.
   - Sample companies (`lib/dpdp/companies.json`): WhatsApp, Zoho Sign and requests are simulated and labelled so. A scanned company: nothing is simulated; FlowIQ opens each message in the user's own WhatsApp or mail and the user confirms it went.
-  - Records stay in the browser (`flowiq:dpdp2:<user>`), with backup and restore in Settings. There is no server storage.
+  - Records stay in the browser (`flowiq:dpdp2:<user>`), with backup and restore in Settings. There is no server storage for this dashboard.
+- **Website DPDP Readiness Assessment:** opening DPDP (`/dpdp`) shows two options (`components/dpdp/Home.js`): the dashboard above (`/dpdp/dashboard` and its pages), or a check of the user's own website (`/dpdp/readiness`). See [section 5](#5-website-dpdp-readiness-assessment).
 - **Ledger-level data:** `lib/companies/books/<company>.json` holds statements, balances and check status for the same books date. `npm test` checks it against the dashboard figures.
 
 **Each user is isolated.** Every registration gets its own user ID and its own dashboard. Edited values, approvals and charts are stored only in that user's browser, under that ID, so nothing is shared between users. Two people registering on the same laptop also get separate dashboards; use **Sign out** between them. Emails go only to the address the user registered with, which is guaranteed by a signed session token. Each user can send up to 15 emails.
@@ -69,10 +70,36 @@ git push -u origin main
 ```
 
 1. In Vercel, go to **Add New → Project**, import the repo and keep the defaults (Next.js).
-2. Under **Environment Variables**, add everything from `.env.example`: `CONTACTS_WEBHOOK_URL`, `CONTACTS_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `BREVO_REPLY_TO`, `SESSION_SECRET`, `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID`, `MAILCHIMP_SERVER`, and optionally `MAILCHIMP_SIGNUP_TAG` and `REGISTRATION_OPEN`.
+2. Under **Environment Variables**, add everything from `.env.example`: `CONTACTS_WEBHOOK_URL`, `CONTACTS_WEBHOOK_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`, `BREVO_REPLY_TO`, `SESSION_SECRET`, `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID`, `MAILCHIMP_SERVER`, `CLAUDE_API_KEY`, and optionally `MAILCHIMP_SIGNUP_TAG` and `REGISTRATION_OPEN`.
 3. Click **Deploy**. You can add a domain such as `workshop.taxlegit.com` under **Settings → Domains**.
 
 To close registration after the workshop, set `REGISTRATION_OPEN=false` and redeploy.
+
+## 5. Website DPDP Readiness Assessment
+
+The user enters a website address. The server reads up to 25 public pages, Claude compares them with the requirement list, and the user gets a checklist to complete, download as a PDF and share on WhatsApp.
+
+**Set up (once):**
+
+1. Set `CLAUDE_API_KEY` in `.env` and in Vercel.
+2. Open the Contacts sheet → **Extensions → Apps Script** and replace `Code.gs` with `apps-script/Code.gs` from this project. Save.
+3. Choose the function **setupDpdp** in the toolbar, click **Run** and allow access to Sheets and Drive. **Do this before step 4.** The same script saves sign-ups, and they fail if it is deployed without access.
+4. Go to **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. Edit the existing deployment, so that the `/exec` URL stays the same.
+
+**What is kept:** one row for each assessment in the **DPDP Assessments** tab (user, website, scores, checklist, full data, consent date, PDF link), and the PDF in the **FlowIQ DPDP Assessments** folder in Drive. The folder is private; anyone with the link to a PDF can open that PDF. When a user saves answers, the row is updated and gets the link to the new PDF. Earlier PDFs stay in the folder, so links already shared keep working.
+
+**Limits:** three assessments a day for each user (`DPDP_PER_DAY` in `Code.gs`). Failed checks do not count, up to ten tries a day.
+
+| File | What it does |
+|---|---|
+| `lib/dpdp/site/requirements.js` | The requirement list with its legal references, and the score. Have your DPDP expert review this file |
+| `lib/dpdp/site/crawl.js` | Reads the website. Public addresses only; respects robots.txt |
+| `lib/dpdp/site/analyse.js` | The Claude request. To change the model, edit `MODEL` and `PRICE` |
+| `lib/dpdp/site/pdf.js`, `sheet.js` | The PDF, and saving to the sheet and Drive |
+| `app/api/dpdp-site/route.js` | The server route |
+| `components/dpdp/Site.js` | The screen |
+
+The AI's reading is checked before it is shown: "in place" and "partly in place" need a quote that is really on one of the pages. Otherwise the item is left for the user to confirm.
 
 ## How approvals move the numbers
 
