@@ -28,17 +28,17 @@ Links, taken from the footer of https://app.theflowiq.com/ (kept in one file, `l
 - [x] Not on the dashboard, where they would cover tables and approvals
 
 ## Phase 3: Addresses and names
-- [ ] Agent page at `/`; sign-in at `/login`; product switch at `/products`
-- [ ] Products at `/cfo`, `/bi`, `/dpdp`, `/aoa`, `/cpa`, `/audit`; inner pages by menu name, e.g. `/cfo/cash-flow`
-- [ ] Back and refresh keep the page; opening a product signed out goes to sign-in and back
-- [ ] Old links redirect: `/agent`, `/dashboard` and its `#` links, `/?product=`, `?demo=1`; capitals go to lower case
-- [ ] Unknown address shows a "page not found" screen
-- [ ] One name per product: "CFO Dashboard", "DPDP Execution"
+- [x] Agent page at `/`; sign-in at `/login`; product page at `/products`
+- [x] Products at `/cfo`, `/bi`, `/dpdp`, `/aoa`, `/cpa`, `/audit`; inner pages by menu name, e.g. `/cfo/cash-flow`
+- [x] Back and refresh keep the page; opening a product signed out goes to sign-in and back
+- [x] Old links redirect: `/agent`, `/dashboard` and its `#` links, `/?product=`, `?demo=1`; capitals go to lower case
+- [x] Unknown address shows a "page not found" screen
+- [x] One name per product: "CFO Dashboard", "DPDP Execution"
 
 ## Phase 4: Check everything
-- [ ] Tests and build pass
-- [ ] Every menu page in all six products, every role, refresh, Back, sign-out, demo mode, old links
-- [ ] Every footer link and both buttons, desktop and phone
+- [x] Tests and build pass
+- [x] Every menu page in all six products, every role, refresh, Back, sign-out, demo mode, old links
+- [x] Every footer link and both buttons, desktop and phone
 - [ ] Local review by you, then push and pull request on your go-ahead
 
 ## Phase 5: Main domain theflowiq.com (to discuss)

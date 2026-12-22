@@ -8,9 +8,13 @@ import { NAV, apply, canReset, daysLeft, fresh, merge, plainName, queue, settle,
 import { PAGES } from "./pages";
 import { PANELS } from "./panels";
 import { saveText } from "./kit";
+import { dpdpPage, dpdpPath, parsePath } from "@/lib/routes";
+import { useAddress } from "@/lib/useAddress";
 import "./dpdp.css";
 
-const pageIn = () => { const h = typeof window === "undefined" ? [] : window.location.hash.slice(1).split("/"); return h[0] === "dpdp" && NAV.some((n) => n.id === h[1]) ? h[1] : "all"; };
+// The page an address names: /dpdp is All companies, /dpdp/do-next, /dpdp/people-and-data ... (lib/routes.js).
+const pageAt = (p) => { const r = parsePath(p); return r?.ws === "dpdp" ? dpdpPage(NAV, r.segs) : null; };
+const pageIn = () => (typeof window === "undefined" ? null : pageAt(window.location.pathname)) || "all";
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const MAX_EMAILS = 15;
 
@@ -36,8 +40,12 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
   }
   const stop = () => { timers.current.forEach(clearTimeout); timers.current.clear(); };
   useEffect(() => () => { stop(); clearTimeout(toastT.current); }, []);
-  useEffect(() => { const h = `#dpdp/${page}`; if (window.location.hash !== h) window.history.replaceState(null, "", h); }, [page]);
-  useEffect(() => { const on = () => setPage(pageIn()); window.addEventListener("hashchange", on); return () => window.removeEventListener("hashchange", on); }, []);
+  useAddress(dpdpPath(NAV, page), (p) => {
+    if (parsePath(p)?.ws !== "dpdp") return;
+    const id = pageAt(p);
+    if (!id) return false;
+    setMenu(false); setPanel(null); setFocus(""); setArm(""); setPage(id);
+  });
 
   const go = (p, doc = "") => { setMenu(false); setFocus(doc); setArm(""); setPanel(null); setPage(p); window.scrollTo({ top: 0 }); };
   const act = (p) => (p.go ? go(p.go, p.doc) : setPanel(p));
@@ -74,7 +82,7 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
     <div className={`fx dp ${menu ? "nav-open" : ""} ${Work ? "has-panel" : ""}`}>
       {menu && <div className="ws-scrim" onClick={() => setMenu(false)} />}
       <aside className="fx-rail" aria-label="Navigation">
-        <div className="fx-mark"><div><b>FlowIQ</b><small>Privacy · DPDP</small></div></div>
+        <div className="fx-mark"><div><b>FlowIQ</b><small>DPDP Execution</small></div></div>
         <button className="ws-switch" onClick={onSwitch}><Ic n="layers" s={15} />Switch product</button>
         <nav className="fx-nav">
           {NAV.map((x, i) => (
@@ -85,7 +93,7 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
           ))}
         </nav>
         <div className="fx-foot">
-          <div className="fx-user"><span className="av">{initials}</span><div><b>{user.name}</b><span>FlowIQ Privacy</span></div>{!demo && <button className="fx-icon" title="Sign out" aria-label="Sign out" onClick={onSignOut}><Ic n="logout" /></button>}</div>
+          <div className="fx-user"><span className="av">{initials}</span><div><b>{user.name}</b><span>DPDP Execution</span></div>{!demo && <button className="fx-icon" title="Sign out" aria-label="Sign out" onClick={onSignOut}><Ic n="logout" /></button>}</div>
           <div className="fx-note"><b>Saved in this browser.</b> Back up in Settings before you change device.</div>
         </div>
       </aside>
@@ -93,7 +101,7 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
       <div className="fx-stage">
         <header className="fx-top"><div className="in">
           <button className="fx-icon ws-menu" onClick={() => setMenu(true)} aria-label="Open menu"><Ic n="list" s={18} /></button>
-          <div className="fx-crumb"><h1>{here.label}</h1><span>{page === "all" ? "FlowIQ Privacy" : o.own ? o.name : `${o.name} · sample`}</span></div>
+          <div className="fx-crumb"><h1>{here.label}</h1><span>{page === "all" ? "DPDP Execution" : o.own ? o.name : `${o.name} · sample`}</span></div>
           {page !== "all" && <select className="ws-co" value={co} onChange={(e) => choose(e.target.value)} aria-label="Company">{list.map((c) => <option key={c.key} value={c.key}>{shortName(c)}</option>)}</select>}
           {page !== "all" && <button className="fx-btn sm dp-inc" onClick={() => (s.breach && !s.breach.closed ? go("breach") : setPanel({ p: "incident", mode: "real" }))} aria-label="Report an incident"><Ic n="alert" s={15} /><span className="lbl">Report incident</span></button>}
           <button className="fx-btn sm dp-scan" onClick={() => setPanel({ p: "import" })} aria-label="Scan a Tally file"><Ic n="sync" s={15} /><span className="lbl">Scan Tally file</span></button>

@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..800&display=swap");
-/* Sign-in page, in the theme of the FlowIQ Agent page (app/agent/landing.css): light form, navy panel with the ribbon artwork,
+/* Sign-in page, in the theme of the FlowIQ Agent page (components/landing/landing.css): light form, navy panel with the ribbon artwork,
    blue buttons, one italic line. Everything is scoped under .lg-root or an lg- class so nothing here reaches the dashboard. */
 html:has(.lg-root),body:has(.lg-root){background:#F4F6FB}
 .lg-root{

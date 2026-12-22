@@ -1,0 +1,13 @@
+/* "Page not found", in the sign-in page's light theme. Prefixed nf- so nothing else picks it up. */
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400..800&display=swap");
+.nf{min-height:100vh;display:grid;place-items:center;padding:24px;background:#F4F6FB;font-family:"Open Sans","Segoe UI",system-ui,sans-serif;color:#5B6478}
+.nf-card{width:100%;max-width:460px;display:grid;gap:14px;padding:36px 32px;border:1px solid #DDE3EE;border-radius:20px;background:#fff;box-shadow:0 18px 40px -28px rgb(15 30 70 / .45)}
+.nf-logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;line-height:1;letter-spacing:.06em;color:#0F1E46}
+.nf-logo img{border-radius:8px}
+.nf h1{margin:10px 0 0;font-size:28px;line-height:1.2;color:#0F172A}
+.nf p{margin:0;font-size:15.5px;line-height:1.55}
+.nf a{text-decoration:none}
+.nf-go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:8px}
+.nf-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:#2563EB;color:#fff;font-weight:600}
+.nf-btn:hover{background:#1D4ED8}
+.nf-link{font-weight:600;color:#1D4ED8;padding:10px 0}
