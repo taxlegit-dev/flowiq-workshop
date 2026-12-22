@@ -1,0 +1,13 @@
+/* Floating Call and WhatsApp buttons (components/landing/Reach.js). Prefixed rc- so nothing else picks them up. */
+.rc{display:contents}
+.rc-btn{position:fixed;bottom:22px;z-index:60;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  box-shadow:0 10px 24px -8px rgb(15 30 70 / .55),0 0 0 4px rgb(255 255 255 / .9);transition:transform .2s,box-shadow .2s}
+.rc-btn:hover{transform:translateY(-2px)}
+.rc-btn:focus-visible{outline:3px solid #2563EB;outline-offset:4px}
+.rc-call{left:22px;background:#2563EB}
+.rc-wa{right:22px;background:#16A34A}
+@media (max-width:600px){
+  .rc-btn{width:48px;height:48px;bottom:14px}
+  .rc-call{left:14px}.rc-wa{right:14px}
+}
+@media print{.rc{display:none}}

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { COMPANIES, READY_CHECKS } from "@/lib/companies";
 import { inr } from "@/lib/engine";
 import { PRODUCTS, WORKSPACES, isStandalone } from "@/lib/workspaces";
+import { LEGAL } from "@/lib/contact";
+import Reach from "@/components/landing/Reach";
 import "./login.css";
 
 const AT_STAKE = inr(COMPANIES.reduce((t, c) => t + c.atStake, 0));
@@ -130,8 +132,10 @@ export default function Welcome() {
             </button>
             <p className="lg-note">Takes a few seconds. No password needed.</p>
           </form>
+          <nav className="lg-legal" aria-label="Policies">{LEGAL.map(([l, u]) => <a key={l} href={u} target="_blank" rel="noopener">{l}</a>)}</nav>
         </div>
       </section>
+      <Reach />
     </main>
   );
 }

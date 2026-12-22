@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WORKSPACES } from "@/lib/workspaces";
 import { Ic } from "@/components/fx/ui";
+import { COMPANY, LEGAL, PHONE, SOCIAL } from "@/lib/contact";
+import Reach, { Glyph } from "./Reach";
 
 const login = (k) => `/?product=${k}`;
 const Arrow = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>;
@@ -200,11 +202,21 @@ export default function Landing({ data }) {
 
       <footer className="ag-foot">
         <div className="ag-wrap ag-foot-in">
-          <span className="ag-logo"><Mark />FLOWIQ</span>
-          <span>Reads your books. Acts only when you approve.</span>
+          <div className="ag-foot-brand">
+            <span className="ag-logo"><Mark />FLOWIQ</span>
+            <p>Reads your books. Acts only when you approve.</p>
+          </div>
+          {[["Company", COMPANY], ["Legal", LEGAL]].map(([h, links]) => (
+            <nav key={h} aria-label={h}><h3>{h}</h3><ul>{links.map(([l, u]) => <li key={l}><a href={u} target="_blank" rel="noopener">{l}</a></li>)}</ul></nav>
+          ))}
+          <div><h3>Social</h3><ul className="ag-soc">{SOCIAL.map(([l, u, n]) => <li key={n}><a href={u} target="_blank" rel="noopener noreferrer" aria-label={`FlowIQ on ${l}`} title={l}><Glyph n={n} /></a></li>)}</ul></div>
+        </div>
+        <div className="ag-wrap ag-foot-low">
+          <span>Call or WhatsApp <a href={PHONE.tel}>{PHONE.label}</a></span>
           <Link href="/">Sign in</Link>
         </div>
       </footer>
+      <Reach />
     </div>
   );
 }
