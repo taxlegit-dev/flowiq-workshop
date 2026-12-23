@@ -58,163 +58,58 @@
   },
   {
    "uc": "UC70",
-   "name": "Amazon orders vs Tally sales",
-   "short": "Orders vs sales",
-   "method": "Amazon shipments matched with Tally sales vouchers by order ID.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC71",
-   "name": "Amazon invoice accuracy (value, quantity, SKU, GST rate)",
-   "short": "Invoice accuracy",
-   "method": "Tally invoices checked against Amazon's: value, quantity, item and GST rate.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC72",
-   "name": "Amazon B2B GSTIN and place of supply",
-   "short": "B2B & place of supply",
-   "method": "Buyer GSTIN on B2B orders, and IGST or CGST/SGST by ship-to state.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC73",
-   "name": "Amazon sales cut-off by month",
-   "short": "Month cut-off",
-   "method": "Sales booked in the same month as Amazon's invoice.",
+   "name": "Amazon sales vs Tally",
+   "short": "Amazon sales vs Tally",
+   "method": "Amazon orders matched with Tally sales: missing, extra or wrong invoices, GST and month.",
    "area": "mkt"
   },
   {
    "uc": "UC74",
-   "name": "Amazon refunds vs credit notes",
-   "short": "Refunds vs credit notes",
-   "method": "Amazon refunds matched with Tally credit notes.",
+   "name": "Amazon refunds & returns",
+   "short": "Refunds & returns",
+   "method": "Amazon refunds matched with Tally credit notes, and the returns provision at month end.",
    "area": "mkt"
   },
   {
    "uc": "UC75",
-   "name": "Amazon settlement posting in Tally",
-   "short": "Settlement posting",
-   "method": "Each settlement report matched line by line with its Tally journal.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC76",
-   "name": "Amazon orders shipped but not paid",
-   "short": "Unpaid orders",
-   "method": "Shipped orders Amazon has not paid for after 30 days.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC77",
-   "name": "Amazon payouts vs bank and receipts",
-   "short": "Payouts vs bank",
-   "method": "Amazon payouts matched with Tally receipts and the bank statement.",
+   "name": "Amazon settlements & payouts",
+   "short": "Settlements & payouts",
+   "method": "Settlements matched with Tally and the bank: unpaid orders, failed payouts and cash held by Amazon.",
    "area": "mkt"
   },
   {
    "uc": "UC78",
-   "name": "Amazon fee audit against the rate card",
-   "short": "Fee audit",
-   "method": "Amazon fees recomputed from the seller rate card.",
+   "name": "Amazon fees & deals",
+   "short": "Fees & deals",
+   "method": "Amazon fees, deal and coupon charges checked against the rate card.",
    "area": "mkt"
   },
   {
    "uc": "UC79",
-   "name": "TCS withheld by Amazon vs GSTR-8",
-   "short": "TCS vs GSTR-8",
-   "method": "TCS withheld by Amazon checked at 0.5% and against GSTR-8.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC80",
-   "name": "TDS withheld by Amazon vs Form 26AS",
-   "short": "TDS vs 26AS",
-   "method": "TDS withheld by Amazon matched with Form 26AS.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC81",
-   "name": "Amazon fee invoices and input credit (GSTR-2B)",
-   "short": "Fee invoices & ITC",
-   "method": "Amazon fee invoices in GSTR-2B matched with Tally.",
+   "name": "Amazon TCS, TDS & GST",
+   "short": "TCS, TDS & GST",
+   "method": "TCS and TDS withheld by Amazon, GSTR-1, GSTR-8, 26AS and input credit on Amazon invoices.",
    "area": "mkt"
   },
   {
    "uc": "UC82",
-   "name": "FBA stock, claims and reimbursements",
+   "name": "FBA stock & claims",
    "short": "FBA stock & claims",
-   "method": "FBA stock in Tally against Amazon's inventory ledger, with claims due.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC47",
-   "name": "Amazon deals and coupon fees",
-   "short": "Deals & coupons",
-   "method": "Deal and coupon fees against the deals run and coupons redeemed.",
+   "method": "FBA stock against Amazon's ledger, claims due, A-to-z chargebacks, restock and storage.",
    "area": "mkt"
   },
   {
    "uc": "UC48",
-   "name": "Amazon advertising spend control",
-   "short": "Ad spend",
+   "name": "Amazon advertising",
+   "short": "Advertising",
    "method": "Ad spend against the approved budget and campaign dates.",
    "area": "mkt"
   },
   {
-   "uc": "UC49",
-   "name": "Amazon A-to-z claims and chargebacks",
-   "short": "A-to-z claims",
-   "method": "A-to-z claims and chargebacks that can be appealed.",
-   "area": "mkt"
-  },
-  {
    "uc": "UC50",
-   "name": "Amazon net margin by SKU",
-   "short": "SKU margin",
-   "method": "Net margin per SKU after fees, returns and ads.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC51",
-   "name": "Amazon stock in states without GST registration",
-   "short": "Stock in other states",
-   "method": "FBA stock in states with no GST registration.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC52",
-   "name": "Amazon returns provision at month end",
-   "short": "Returns provision",
-   "method": "Returns provision at month end from the recent return rate.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC54",
-   "name": "Amazon FBA restock and storage fees",
-   "short": "FBA restock & storage",
-   "method": "Stock cover per FBA SKU and storage fees on slow stock.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC83",
-   "name": "Amazon returns cost by SKU",
-   "short": "Returns cost",
-   "method": "Return rate per SKU and the fees Amazon keeps on returns.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC84",
-   "name": "GSTR-1 Amazon sales vs Amazon tax report",
-   "short": "GSTR-1 vs Amazon",
-   "method": "Amazon sales in GSTR-1 against Amazon's tax report, month by month.",
-   "area": "mkt"
-  },
-  {
-   "uc": "UC85",
-   "name": "Amazon money not yet in the bank",
-   "short": "Amazon cash",
-   "method": "Amazon reserve, unsettled sales and payouts not yet in the bank.",
+   "name": "SKU profitability",
+   "short": "SKU profitability",
+   "method": "Net margin per SKU after fees, returns and ads, and SKUs returned too often.",
    "area": "mkt"
   },
   {
