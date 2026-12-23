@@ -236,7 +236,9 @@ export default function Landing({ data }) {
               {S.areas.map((a, i) => <button key={a.id} aria-pressed={A.id === a.id} onClick={() => setArea(i)}>{a.label} <span>{a.checks.length}</span></button>)}
             </div>
             <dl className="ag-list" key={`${S.id}-${A.id}`}>
-              {A.checks.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.how}</dd></div>)}
+              {A.checks.map((c) => <div key={c.name}><dt>{c.name}</dt><dd>{c.how}</dd>
+                {c.finds && <dd className="ag-finds"><b>Finds</b>{c.finds.map((x) => <span key={x}>{x}</span>)}</dd>}
+                {c.seen > 0 && <dd className="ag-seen">{c.seen} raised on the sample Amazon seller</dd>}</div>)}
             </dl>
           </div>
         </section>
