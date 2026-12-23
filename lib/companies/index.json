@@ -207,9 +207,9 @@
   "key": "aanya",
   "id": "Aanya_Kitchen_Home_Essentials_Pvt_Ltd",
   "name": "Aanya Kitchen & Home",
-  "findings": 85,
-  "atStake": 256570,
-  "useCases": 9,
+  "findings": 94,
+  "atStake": 263419,
+  "useCases": 20,
   "file": "aanya.json",
   "downloads": [
    {
@@ -372,4 +372,4 @@
   ],
   "label": "Aravali Heights AOA (Housing Society)"
  }
-]
+]
