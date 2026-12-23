@@ -61,258 +61,161 @@
    "name": "Amazon orders vs Tally sales",
    "short": "Orders vs sales",
    "method": "Every Amazon shipment in the tax report (MTR) matched by order ID with a Tally sales voucher: shipments not booked, vouchers with no Amazon order, cancelled orders booked and orders booked twice.",
-   "area": "mkt",
-   "finds": [
-    "Shipment not booked in Tally",
-    "Tally sale with no Amazon order",
-    "Cancelled order booked as a sale",
-    "Same order booked twice"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC71",
    "name": "Amazon invoice accuracy (value, quantity, SKU, GST rate)",
    "short": "Invoice accuracy",
    "method": "Each matched order compared with Amazon's tax invoice: value, quantity, stock item, GST rate, promotion discount and shipping charge.",
-   "area": "mkt",
-   "finds": [
-    "Invoice value differs",
-    "Wrong GST rate",
-    "Promotion not deducted",
-    "Shipping charge not booked",
-    "Wrong stock item",
-    "Quantity differs"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC72",
    "name": "Amazon B2B GSTIN and place of supply",
    "short": "B2B & place of supply",
    "method": "Amazon Business orders carry the buyer's GSTIN in Tally, and IGST or CGST/SGST follows the ship-to state.",
-   "area": "mkt",
-   "finds": [
-    "B2B order without the buyer's GSTIN",
-    "IGST booked as CGST/SGST"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC73",
    "name": "Amazon sales cut-off by month",
    "short": "Month cut-off",
    "method": "The Tally voucher is dated in the same month as Amazon's invoice, so sales and GST fall in the right return period.",
-   "area": "mkt",
-   "finds": [
-    "Sale dated in a different month from Amazon's invoice"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC74",
    "name": "Amazon refunds vs credit notes",
    "short": "Refunds vs credit notes",
    "method": "Every Amazon refund matched with a Tally credit note by order ID and amount, and every credit note with an Amazon refund.",
-   "area": "mkt",
-   "finds": [
-    "Refund with no credit note",
-    "Credit note amount differs",
-    "Credit note with no Amazon refund"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC75",
    "name": "Amazon settlement posting in Tally",
    "short": "Settlement posting",
    "method": "Each settlement report compared line by line with its Tally journal: fees, TCS, TDS, reserve, reimbursements and other deductions booked to the right ledger.",
-   "area": "mkt",
-   "finds": [
-    "TCS or TDS posted to the wrong ledger",
-    "Reserve booked as a fee",
-    "Storage, ads or deal fee not booked"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC76",
    "name": "Amazon orders shipped but not paid",
    "short": "Unpaid orders",
    "method": "Shipped orders older than 30 days that appear in no settlement or transaction report: payment to be claimed from Amazon.",
-   "area": "mkt",
-   "finds": [
-    "Order shipped but never paid by Amazon"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC77",
    "name": "Amazon payouts vs bank and receipts",
    "short": "Payouts vs bank",
    "method": "Each disbursement matched with the Tally receipt and the bank credit by UTR: failed, missing, duplicate or wrong-amount receipts.",
-   "area": "mkt",
-   "finds": [
-    "Failed payout",
-    "Bank credit with no receipt",
-    "Receipt booked twice",
-    "Receipt amount differs"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC78",
    "name": "Amazon fee audit against the rate card",
    "short": "Fee audit",
    "method": "Referral, closing, fulfilment and Easy Ship weight fees recomputed from the seller rate card and the SKU master; duplicate and overcharged fees flagged for a refund claim.",
-   "area": "mkt",
-   "finds": [
-    "Commission above the category rate",
-    "Wrong closing-fee band",
-    "Weight-slab overcharge",
-    "Fee charged twice"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC79",
    "name": "TCS withheld by Amazon vs GSTR-8",
    "short": "TCS vs GSTR-8",
    "method": "TCS withheld in each settlement checked at 0.5% of net taxable value, and Amazon's GSTR-8 by month agreed with its own tax report.",
-   "area": "mkt",
-   "finds": [
-    "TCS withheld at the wrong rate",
-    "GSTR-8 short of the TCS withheld"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC80",
    "name": "TDS withheld by Amazon vs Form 26AS",
    "short": "TDS vs 26AS",
    "method": "TDS withheld in the settlements (0.1%) agreed month by month with Form 26AS / AIS, so the credit can be claimed.",
-   "area": "mkt",
-   "finds": [
-    "TDS withheld but missing in 26AS"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC81",
    "name": "Amazon fee invoices and input credit (GSTR-2B)",
    "short": "Fee invoices & ITC",
    "method": "Amazon's monthly fee and advertising tax invoices in GSTR-2B matched with Tally: invoices not booked (credit not taken) and invoices booked twice.",
-   "area": "mkt",
-   "finds": [
-    "Fee invoice not booked (credit lost)",
-    "Fee invoice booked twice (excess credit)"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC82",
    "name": "FBA stock, claims and reimbursements",
    "short": "FBA stock & claims",
    "method": "FBA stock in Tally against Amazon's inventory ledger: inbound shortages, lost or damaged units, refunds with no return, removals not received and reimbursements not booked.",
-   "area": "mkt",
-   "finds": [
-    "Inbound units short",
-    "Units lost and not reimbursed",
-    "Refund with no return",
-    "Damaged return (SAFE-T claim)",
-    "Reimbursement not booked",
-    "Removal order not received"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC47",
    "name": "Amazon deals and coupon fees",
    "short": "Deals & coupons",
    "method": "Lightning deal and coupon fees checked against the deals run and the coupons redeemed.",
-   "area": "mkt",
-   "finds": [
-    "Coupon or deal fee above the redemptions"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC48",
    "name": "Amazon advertising spend control",
    "short": "Ad spend",
    "method": "Advertising spend checked against the approved budget and the campaign dates.",
-   "area": "mkt",
-   "finds": [
-    "Spend over the approved budget",
-    "Spend after the campaign end date"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC49",
    "name": "Amazon A-to-z claims and chargebacks",
    "short": "A-to-z claims",
    "method": "Claims and chargebacks debited by Amazon, with the orders that can be appealed.",
-   "area": "mkt",
-   "finds": [
-    "Claim debited on a delivered order"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC50",
    "name": "Amazon net margin by SKU",
    "short": "SKU margin",
    "method": "Net margin per SKU after Amazon fees, returns, cost of goods and advertising, against the minimum margin.",
-   "area": "mkt",
-   "finds": [
-    "SKU below the minimum margin after fees, returns and ads"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC51",
    "name": "Amazon stock in states without GST registration",
    "short": "Stock in other states",
    "method": "FBA stock held in fulfilment centres in states where the company has no GST registration.",
-   "area": "mkt",
-   "finds": [
-    "FBA stock in a state without GST registration"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC52",
    "name": "Amazon returns provision at month end",
    "short": "Returns provision",
    "method": "Provision for returns expected after the month end, from the recent return rate.",
-   "area": "mkt",
-   "finds": [
-    "Returns provision missing at month end"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC54",
    "name": "Amazon FBA restock and storage fees",
    "short": "FBA restock & storage",
    "method": "Stock cover per FBA SKU and storage fees on slow-moving stock.",
-   "area": "mkt",
-   "finds": [
-    "SKU about to run out",
-    "Storage fees on slow stock"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC83",
    "name": "Amazon returns cost by SKU",
    "short": "Returns cost",
    "method": "Return rate per SKU from Amazon's tax report, and the fees Amazon keeps on refunded orders (closing, fulfilment or weight fee and the refund administration fee). SKUs returned at 10% or more are sent for a listing, packing or quality review; SKUs already flagged for margin are left to that check.",
-   "area": "mkt",
-   "finds": [
-    "SKU returned well above the store average"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC84",
    "name": "GSTR-1 Amazon sales vs Amazon tax report",
    "short": "GSTR-1 vs Amazon",
    "method": "Supplies through Amazon in GSTR-1 (table 14) agreed month by month with Amazon's tax report and GSTR-8. The amount is not added to the totals: the same differences are counted order by order.",
-   "area": "mkt",
-   "finds": [
-    "GSTR-1 Amazon sales differ from Amazon's tax report"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC85",
    "name": "Amazon money not yet in the bank",
    "short": "Amazon cash",
    "method": "Reserve held, sales in the open settlement, payouts in transit and failed payouts at the books date, for the cash forecast. Not added to the totals.",
-   "area": "mkt",
-   "finds": [
-    "Reserve held, unsettled sales, payouts in transit or failed"
-   ]
+   "area": "mkt"
   },
   {
    "uc": "UC10",

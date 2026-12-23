@@ -3,7 +3,6 @@
 // screenshots of the dashboard on its sample companies; take them again when those screens change.
 import catalogue from "@/lib/companies/catalogue.json";
 import society from "@/lib/companies/aravali.json";
-import amazonSeller from "@/lib/companies/aanya.json";
 import us from "@/lib/us/alderbrook.json";
 import { COMPANIES } from "@/lib/companies";
 import { inr } from "@/lib/engine";
@@ -15,11 +14,8 @@ export const metadata = {
   description: "FlowIQ connects to Tally, reads your books every day, finds what needs attention and acts only when you approve.",
 };
 
-// Marketplace checks also say what they find and how many of those were raised on the sample Amazon seller.
-const seen = amazonSeller.findings.reduce((m, f) => ({ ...m, [f.uc]: (m[f.uc] || 0) + 1 }), {});
 const group = (ucs, areas) => areas
-  .map(([id, label]) => ({ id, label, checks: ucs.filter((u) => u.area === id).map((u) => ({ name: u.short || u.name, how: u.method,
-    ...(u.finds ? { finds: u.finds, seen: u.area === "mkt" ? seen[u.uc] || 0 : 0 } : {}) })) }))
+  .map(([id, label]) => ({ id, label, checks: ucs.filter((u) => u.area === id).map((u) => ({ name: u.short || u.name, how: u.method })) }))
   .filter((a) => a.checks.length);
 
 export default function AgentPage() {
