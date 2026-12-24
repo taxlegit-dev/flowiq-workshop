@@ -8,6 +8,7 @@ import * as S from "../lib/dpdp/scan.js";
 import * as T from "../lib/dpdp/texts.js";
 import * as L from "../lib/dpdp/library.js";
 import { EXTRA } from "../lib/dpdp/samples.js";
+import * as Fd from "../lib/dpdp/findings.js";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8"), raw = read("../lib/dpdp/companies.json"), list = JSON.parse(raw), by = (k) => list.find((o) => o.key === k);
 const play = (s, o, a) => { let r = D.apply(s, o, { by: "Tester", ...a }); while (r.then) r = D.apply(r.s, o, r.then[0]); return r.s; };
 const file = { name: "proof.pdf", size: 100, sha: "ab".repeat(32) }, ownCo = () => S.toCompany("My Co", S.readFile(S.SAMPLE_CSV));
@@ -43,6 +44,7 @@ for (const o of list) test(`${o.key}: working through the queue empties it and p
     else if (p.p === "incident") { s = play(s, o, { t: "incident", mode: "drill", start: Date.now(), what: o.breach, data: "names", cyber: true, aud: D.reach(s).map((q) => q.id), who: "x" }); }
     else if (p.go === "breach") { assert.ok(!play(s, o, { t: "closeBreach" }).breach.closed || D.steps(s).every(([k]) => s.breach.s[k])); const k = D.steps(s).find(([k]) => !s.breach.s[k]); s = k ? play(s, o, { t: "step", k: k[0], note: "done" }) : play(s, o, { t: "closeBreach" }); }
     else if (p.p === "test") s = play(s, o, { t: "test", id: p.id, n: 5, exc: 0, note: "checked" });
+    else if (p.p === "finding") { const f = Fd.findings(s, o).find((y) => y.id === p.id); if (f.act?.run) f.act.run.forEach((a) => { s = play(s, o, a); }); else s = play(s, o, { t: "fd", uc: f.uc, id: f.id, title: f.title, st: f.decide === "Add proof" ? "Fixed" : f.decide === "Approve" ? "Approved" : f.decide || "Confirmed", note: "done" }); }
     else s = play(s, o, { t: p.p, id: p.id, note: "done" });
     assert.notEqual(JSON.stringify(s), before, `${x.key} moves forward`);
   }

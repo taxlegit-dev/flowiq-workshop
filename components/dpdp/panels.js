@@ -8,6 +8,7 @@ import { agreement, keepRows } from "@/lib/dpdp/library";
 import { Reset } from "./library";
 import { LIB, OWNERS, addDays, audience, ctlStatus, dueIn, dueOn, fmt, iso, isDone, mask, people, plainName, plural, reach, risk, steps, STEP_TEXT, tasks, toCSV } from "@/lib/dpdp/model";
 import { Facts, Field, FilePick, Letter, Li, Panel, Tag, Warn, copy, saveText } from "./kit";
+import { FindingPanel } from "./findings";
 
 const Go = ({ children, ...p }) => <button className="fx-btn pri" {...p}>{children}</button>;
 const mobOk = (v) => !v || /^[6-9]\d{9}$/.test(v), mailOk = (v) => !v || /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v);
@@ -285,4 +286,4 @@ function Step({ k, s, o, run, close, say }) {
   </Panel>;
 }
 
-export const PANELS = { import: Import, confirm: Confirm, person: Person, send: Send, batch: Batch, campaign: Campaign, newRequest: NewRequest, request: Request, channels: Channels, vendor: Vendor, newVendor: NewVendor, doc: Doc, retain: Retain, contact: Contact, connect: Connect, task: Task, risk: Risk, extra: Extra, newTask: NewTask, plan: Plan, control: Control, test: Test, incident: Incident, step: Step };
+export const PANELS = { finding: FindingPanel, import: Import, confirm: Confirm, person: Person, send: Send, batch: Batch, campaign: Campaign, newRequest: NewRequest, request: Request, channels: Channels, vendor: Vendor, newVendor: NewVendor, doc: Doc, retain: Retain, contact: Contact, connect: Connect, task: Task, risk: Risk, extra: Extra, newTask: NewTask, plan: Plan, control: Control, test: Test, incident: Incident, step: Step };

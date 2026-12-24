@@ -6,6 +6,7 @@ import { Ic, Tip } from "../fx/ui";
 import samples from "@/lib/dpdp/companies.json";
 import { NAV, apply, canReset, daysLeft, fresh, merge, plainName, queue, settle, shortName, summary, usable } from "@/lib/dpdp/model";
 import { PAGES } from "./pages";
+import { findings, labelOf, statusOf } from "@/lib/dpdp/findings";
 import { PANELS } from "./panels";
 import { saveText } from "./kit";
 import { dpdpMode, dpdpPage, dpdpPath, parsePath } from "@/lib/routes";
@@ -76,7 +77,8 @@ export default function Dpdp({ user, demo, company, onCompany, onSwitch, onSignO
     try { const r = await fetch("/api/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: user.token, kind: "test", message }) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Could not send"); store(k, used + 1); say(`Test sent to ${user.email}`); } catch (e) { say(e.message); }
   }
   const here = NAV.find((x) => x.id === page), Page = PAGES[page], Work = panel && PANELS[panel.p], q = useMemo(() => queue(s, o), [s, o]);
-  const count = { next: q.filter((x) => x.in <= 7).length, requests: n.open, messages: n.failed, breach: s.breach && !s.breach.closed ? 1 : 0, site: s.scans[0]?.checks.filter((c) => c.st === "fail").length };
+  const fv = useMemo(() => findings(s, o).filter((f) => statusOf(f) !== "Dismissed" && labelOf(f) === "Verified").length, [s, o]);
+  const count = { next: q.filter((x) => x.in <= 7).length, findings: fv, requests: n.open, messages: n.failed, breach: s.breach && !s.breach.closed ? 1 : 0, site: s.scans[0]?.checks.filter((c) => c.st === "fail").length };
   const resetPage = () => { if (arm !== page) { setArm(page); setTimeout(() => setArm(""), 4000); return; } setArm(""); stop(); run({ t: "reset", page }); save({ ...now.current, [co]: settle(now.current[co], o) }); };
   const initials = (user.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const x = { o, s, n, run, go, act, open: setPanel, close: () => setPanel(null), say, user, demo, testMail };
