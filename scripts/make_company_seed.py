@@ -6,6 +6,8 @@ company and any use case (UC1-UC42). Drops every contact: email addresses, and t
 company's contacts and action recipients. Keeps parties, amounts, analysis and message drafts."""
 import json, re, sys
 
+import utils.transport
+import utils.session
 src, cid, out = sys.argv[1], sys.argv[2], sys.argv[3]
 c = next(x for x in json.load(open(src, encoding="utf-8"))["companies"] if x["company_id"] == cid)
 
