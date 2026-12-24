@@ -3,9 +3,9 @@
   "key": "vardhan",
   "id": "Vardhan_Home_Industrial_Products_Pvt_Ltd",
   "name": "Vardhan Home & Industrial",
-  "findings": 54,
-  "atStake": 54755361,
-  "useCases": 8,
+  "findings": 70,
+  "atStake": 63683418,
+  "useCases": 16,
   "file": null,
   "downloads": [
    {
@@ -105,9 +105,9 @@
   "key": "kaveri",
   "id": "Kaveri_Pumps_Valves_Pvt_Ltd",
   "name": "Kaveri Pumps & Valves",
-  "findings": 125,
-  "atStake": 66079188,
-  "useCases": 40,
+  "findings": 128,
+  "atStake": 66228098,
+  "useCases": 42,
   "file": "kaveri.json",
   "downloads": [
    {
@@ -207,9 +207,9 @@
   "key": "aanya",
   "id": "Aanya_Kitchen_Home_Essentials_Pvt_Ltd",
   "name": "Aanya Kitchen & Home",
-  "findings": 94,
-  "atStake": 263419,
-  "useCases": 8,
+  "findings": 95,
+  "atStake": 270509,
+  "useCases": 9,
   "file": "aanya.json",
   "downloads": [
    {

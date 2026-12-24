@@ -14,7 +14,7 @@ export const ucTitle = (k) => (OWN_UCS ? UC[k]?.name : NAME8[k] || UC[k]?.name) 
 const ucIcon = (k) => (OWN_UCS ? AREA_ICON[areaOf(k)] : UCI[k]) || "grid";
 const UCI = { UC1: "receipt", UC2: "alert", UC3: "x", UC4: "layers", UC5: "wallet", UC6: "scale", UC7: "checkc", UC8: "file" };
 const PARTY_TYPES = new Set(["reminder", "refund_request", "debit_note_request", "gst_vendor_followup"]);
-const CUSTOMER_UC = new Set(["UC1", "UC2", "UC3", "UC8", "UC9", "UC70", "UC71", "UC72", "UC73", "UC74", "UC75", "UC76", "UC77", "UC78", "UC79", "UC80", "UC81", "UC82"]);
+const CUSTOMER_UC = new Set(["UC1", "UC2", "UC3", "UC8", "UC9", "UC70", "UC71", "UC72", "UC73", "UC74", "UC75", "UC76", "UC77", "UC78", "UC79", "UC80", "UC81", "UC82", "UC86", "UC87"]);
 const PERIODS = [["all", "Since you started"], ["today", "Today"], ["week", "Last 7 days"]];
 const fromOf = (p) => { const d = new Date(); if (p === "today") { d.setHours(0, 0, 0, 0); return d; } if (p === "week") return new Date(Date.now() - 7 * 864e5); return null; };
 const valOf = (f, inputs) => { const i = impactOf(f, inputs); return i.cash + i.saved + i.protect; };

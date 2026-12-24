@@ -141,18 +141,95 @@
    "area": "proc"
   },
   {
-   "uc": "UC14",
-   "name": "Quality rejection and debit-note tracking",
-   "short": "QC rejections",
-   "method": "Rejections recorded at QC matched with the debit notes in Tally.",
-   "area": "proc"
+   "uc": "UC30",
+   "name": "Dead & slow-moving stock",
+   "short": "Dead stock",
+   "method": "Stock not sold or used for 90+ days, its holding cost, and stock valued above what it can be sold for.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC31",
+   "name": "Physical count vs books",
+   "short": "Stock count",
+   "method": "The physical count sheet compared with Tally stock by item and godown; shortages valued and repeat locations shown.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC28",
+   "name": "Production wastage & overheads",
+   "short": "Production wastage",
+   "method": "Material used and scrap per batch against the BOM and the normal level, and factory overheads absorbed into production.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC29",
+   "name": "WIP valuation",
+   "short": "WIP",
+   "method": "Work in progress per the shop-floor register vs the WIP held in the books.",
+   "area": "inv"
   },
   {
    "uc": "UC15",
-   "name": "Job-work material tracking",
-   "short": "Job work",
-   "method": "Material sent to job workers (job-worker godowns) matched with returns and job-work bills.",
-   "area": "proc"
+   "name": "Stock with job workers",
+   "short": "Job-work stock",
+   "method": "Material sent to job workers matched with what came back, days pending and the 1-year GST limit.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC14",
+   "name": "Rejected goods & debit notes",
+   "short": "Rejections",
+   "method": "Goods rejected at QC matched with the debit notes raised on the supplier.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC86",
+   "name": "Dispatched, not invoiced",
+   "short": "Unbilled dispatches",
+   "method": "Delivery challans with no sales invoice 7 days after dispatch.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC87",
+   "name": "Credit notes with no goods back",
+   "short": "Credit notes, no return",
+   "method": "Sales returns, breakage and quality claims credited with no goods received back.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC88",
+   "name": "Scrap accounting & sales",
+   "short": "Scrap",
+   "method": "Scrap made vs scrap sold, scrap carried at no value, and scrap sold below book rate or to related parties.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC89",
+   "name": "Goods received, not billed",
+   "short": "Unbilled receipts",
+   "method": "Receipt notes with no supplier bill after 15 days: stock in, but the payable and GST credit missing.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC90",
+   "name": "Write-offs & GST reversal",
+   "short": "Write-offs",
+   "method": "Lost, damaged or destroyed stock written off, and the GST input credit that must be reversed on it.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC91",
+   "name": "Selling below cost",
+   "short": "Below-cost sales",
+   "method": "Sales where the rate is below the item's current cost.",
+   "area": "inv"
+  },
+  {
+   "uc": "UC92",
+   "name": "Bank stock statement vs books",
+   "short": "Bank stock statement",
+   "method": "The monthly stock statement given to the bank for cash credit compared with Tally stock, and stock banks do not allow.",
+   "area": "inv"
   },
   {
    "uc": "UC16",
@@ -237,41 +314,6 @@
    "short": "Bank reco",
    "method": "Bank ledger in Tally matched with the bank statement.",
    "area": "close"
-  },
-  {
-   "uc": "UC28",
-   "name": "Production cost and yield variance",
-   "short": "Production variance",
-   "method": "Material used per production batch vs the BOM; scrap vs norm; price variance vs standard cost.",
-   "area": "inv"
-  },
-  {
-   "uc": "UC29",
-   "name": "WIP valuation",
-   "short": "WIP valuation",
-   "method": "Work in progress per the shop-floor register vs the WIP held in the books.",
-   "area": "inv"
-  },
-  {
-   "uc": "UC30",
-   "name": "Inventory valuation and NRV",
-   "short": "Inventory NRV",
-   "method": "Stock valued above net realisable value, non-moving and slow-moving stock.",
-   "area": "inv"
-  },
-  {
-   "uc": "UC31",
-   "name": "Physical vs book stock",
-   "short": "Physical stock",
-   "method": "The physical count sheet compared with book stock by item and godown.",
-   "area": "inv"
-  },
-  {
-   "uc": "UC32",
-   "name": "Overhead absorption",
-   "short": "Overheads",
-   "method": "Factory overheads incurred vs overheads absorbed into production.",
-   "area": "inv"
   },
   {
    "uc": "UC33",
