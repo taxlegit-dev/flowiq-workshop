@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { WORKSPACES } from "@/lib/workspaces";
 import { SLUG } from "@/lib/routes";
+import { INTRO } from "@/lib/intro";
 import { Ic } from "@/components/fx/ui";
 import { COMPANY, LEGAL, PHONE, SOCIAL } from "@/lib/contact";
 import Reach, { Glyph } from "./Reach";
@@ -76,23 +77,17 @@ const SOURCES = [["Tally", "Ledgers, vouchers and masters", "layers"], ["GSTR-2B
 
 const PRODUCTS = [
   { k: "bi", name: WORKSPACES.bi.name, lead: "See where revenue comes from, what it costs to earn, and where margin is slipping.",
-    caps: [["Performance", "revenue, growth, returns and collections by month"], ["Profitability", "revenue to net profit, by Tally group"], ["Costs and expenses", "where the money goes, head by head"], ["Management insights", "what crossed your watch levels, and what to do"]],
-    cta: "Access dashboard", img: { w: 1080, h: 620, alt: "Business Intelligence: revenue by month with growth and share of period" } },
+    caps: INTRO.bi.inside, cta: "Access dashboard", img: INTRO.bi.shot },
   { k: "dpdp", name: "DPDP Execution", lead: "The DPDP Act as a list of work, each item with an owner, a date and a proof.",
-    caps: [["Do next", "notices, consent, requests and the breach drill"], ["29 documents", "pre-filled for customers, vendors and employees"], ["Website check", "your pages against DPDP duties"], ["Tally scan", "finds personal data; the file is never uploaded"]],
-    cta: "Explore product", img: { w: 1080, h: 800, alt: "DPDP Execution: the Do next list with owners and due dates" } },
+    caps: INTRO.dpdp.inside, cta: "Explore product", img: INTRO.dpdp.shot },
   { k: "aoa", name: WORKSPACES.aoa.name, lead: "Society accounts the committee can follow and residents can trust.",
-    caps: [["Dues and collections", "ageing by flat, with MyGate and bank matched"], ["Vendors and contracts", "manpower and AMC against what was billed"], ["Utilities", "electricity, DG and water, bill by bill"], ["Funds and investments", "sinking fund and fixed deposits"]],
-    cta: "Explore product", img: { w: 1080, h: 760, alt: "AOA and RWA: the society's position with the points that need attention" } },
+    caps: INTRO.aoa.inside, cta: "Explore product", img: INTRO.aoa.shot },
   { k: "vcfo", name: "CFO Dashboard", lead: "The whole financial position on one page, with the approvals that are waiting for you.",
-    caps: [["Financial health", "profitability, liquidity, solvency and risk"], ["Working capital", "receivables, payables, stock and the cash cycle"], ["Margins", "gross, EBITDA and net, with the statements behind them"], ["Cash flow", "where cash came from and where it went"]],
-    cta: "Access dashboard", img: { w: 1080, h: 760, alt: "CFO Dashboard: executive summary with revenue, profit, margin and cash" } },
+    caps: INTRO.vcfo.inside, cta: "Access dashboard", img: INTRO.vcfo.shot },
   { k: "cpa", name: WORKSPACES.cpa.name, lead: "Every client's books, statements and checks, with maker and checker built in.",
-    caps: [["Client overview", "statements, cash flow and working capital"], ["US client checks", "from sales tax and 1099s to fraud controls"], ["My work", "prepared by one person, approved by another"], ["Reports", "client-ready, from the same figures"]],
-    cta: "Explore product", img: { w: 1080, h: 760, alt: "CPA and Advisory: a US client's overview against budget" } },
+    caps: INTRO.cpa.inside, cta: "Explore product", img: INTRO.cpa.shot },
   { k: "audit", name: WORKSPACES.audit.name, lead: "Every check, its findings and its evidence, open to auditors who cannot approve.",
-    caps: [["Checks by process", "each area with the money at stake"], ["Data sources", "what was read, and from where"], ["Sync status", "when it was read, and whether it tied out"], ["Read-only role", "auditors see everything and approve nothing"]],
-    cta: "Explore product", img: { w: 1080, h: 800, alt: "Internal Audit: money at stake by area and approvals by severity" } },
+    caps: INTRO.audit.inside, cta: "Explore product", img: INTRO.audit.shot },
 ];
 // The same icons the product picker uses.
 const ICON = { vcfo: "wallet", bi: "pulse", aoa: "building", cpa: "users", audit: "shield", dpdp: "checkc" };
@@ -172,7 +167,7 @@ export default function Landing({ data }) {
             <Link href="/login" className="ag-nav-in" onClick={close}>Log in</Link>
           </nav>
           <Link href="/login" className="ag-login">Log in</Link>
-          <a href="#products" className="ag-btn sm">Explore Products<Arrow/></a>
+          <Link href="/products" className="ag-btn sm">Explore Products<Arrow/></Link>
           <button className="ag-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}><span /><span /></button>
         </div>
       </header>

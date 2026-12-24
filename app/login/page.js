@@ -6,6 +6,7 @@ import { inr } from "@/lib/engine";
 import { PRODUCTS, WORKSPACES, isStandalone, validPick } from "@/lib/workspaces";
 import { productPath, safeNext, wsOf } from "@/lib/routes";
 import { LEGAL } from "@/lib/contact";
+import { INTRO } from "@/lib/intro";
 import Reach from "@/components/landing/Reach";
 import "./login.css";
 
@@ -76,30 +77,44 @@ export default function Welcome() {
   }
 
   const pname = product ? productName(product) : "";
+  const intro = product ? INTRO[product] : null;
   const initials = saved?.name ? saved.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() : "";
 
   return (
     <main className="lg-root">
-      <section className="lg-side" aria-label="About FlowIQ Automation">
+      <section className={`lg-side${intro ? " lg-side-p" : ""}`} aria-label={intro ? `About ${pname}` : "About FlowIQ Automation"}>
         <img className="lg-art" src="/agent/bg.webp" alt="" width={1376} height={768} />
         <div className="lg-logo"><i><img src="/agent/logo.webp" width={30} height={30} alt="" /></i>FLOWIQ <small>Client access</small></div>
-        <div className="lg-copy">
-          <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
-          <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
-        </div>
-        <div className="lg-facts">
-          <ul className="lg-stats">
-            <li><b>{READY_CHECKS}</b><span>Ready-made checks</span></li>
-            <li><b>{COMPANIES.length}</b><span>Companies analysed</span></li>
-            <li><b>{ISSUES}</b><span>Red flags caught</span></li>
-            <li><b title={AT_STAKE}>{AT_STAKE}</b><span>Flagged for review</span></li>
-          </ul>
-          <ul className="lg-trust">
-            <li><Svg n="check" />Checks across sales, purchases and payments</li>
-            <li><Svg n="check" />Every flagged entry shown with the amount involved</li>
-            <li><Svg n="check" />You approve each fix; nothing changes without you</li>
-          </ul>
-        </div>
+        {intro ? <>
+          {/* A product: what it is, a look at its dashboard and four of its pages. */}
+          <div className="lg-copy">
+            <span className="lg-eyebrow">{pname}</span>
+            <h1>{intro.h} <em>{intro.em}</em></h1>
+            <p>{intro.p}</p>
+          </div>
+          <figure className="lg-shot"><img src={`/agent/${product}.webp`} width={intro.shot.w} height={intro.shot.h} alt={intro.shot.alt} fetchPriority="high" /></figure>
+          <div className="lg-inside">
+            <span className="lg-k">Inside the dashboard</span>
+            <ul>{intro.inside.map(([h, d]) => <li key={h}><b>{h}</b><span>{d}</span></li>)}</ul>
+            <p className="lg-ok"><Svg n="check" s={16} />Nothing changes or goes out without your approval</p>
+          </div>
+        </> : <>
+          <div className="lg-copy">
+            <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
+            <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
+          </div>
+          <div className="lg-facts">
+            <ul className="lg-stats">
+              <li><b>{READY_CHECKS}</b><span>Ready-made checks</span></li>
+              <li><b>{COMPANIES.length}</b><span>Companies analysed</span></li>
+              <li><b>{ISSUES}</b><span>Red flags caught</span></li>
+              <li><b title={AT_STAKE}>{AT_STAKE}</b><span>Flagged for review</span></li>
+            </ul>
+            <ul className="lg-trust">
+              {["Checks across sales, purchases and payments", "Every flagged entry shown with the amount involved", "You approve each fix; nothing changes without you"].map((t) => <li key={t}><Svg n="check" />{t}</li>)}
+            </ul>
+          </div>
+        </>}
       </section>
 
       <section className="lg-main">

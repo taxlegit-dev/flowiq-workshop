@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/fin.test.mjs tests/frame.test.mjs tests/cfo.test.mjs tests/dpdp.test.mjs tests/mailchimp.test.mjs tests/cpa.test.mjs tests/checks.test.mjs tests/routes.test.mjs tests/dpdp-site.test.mjs"
+    "test": "node --test tests/fin.test.mjs tests/frame.test.mjs tests/cfo.test.mjs tests/dpdp.test.mjs tests/mailchimp.test.mjs tests/cpa.test.mjs tests/checks.test.mjs tests/routes.test.mjs tests/intro.test.mjs tests/dpdp-site.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
