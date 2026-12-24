@@ -6,6 +6,7 @@ import { inr } from "@/lib/engine";
 import { PRODUCTS, WORKSPACES, isStandalone, validPick } from "@/lib/workspaces";
 import { productPath, safeNext, wsOf } from "@/lib/routes";
 import { LEGAL } from "@/lib/contact";
+import { INTRO } from "@/lib/intro";
 import Reach from "@/components/landing/Reach";
 import "./login.css";
 
@@ -76,28 +77,33 @@ export default function Welcome() {
   }
 
   const pname = product ? productName(product) : "";
+  const intro = product ? INTRO[product] : null;
   const initials = saved?.name ? saved.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() : "";
 
   return (
     <main className="lg-root">
-      <section className="lg-side" aria-label="About FlowIQ Automation">
+      <section className="lg-side" aria-label={intro ? `About ${pname}` : "About FlowIQ Automation"}>
         <img className="lg-art" src="/agent/bg.webp" alt="" width={1376} height={768} />
         <div className="lg-logo"><i><img src="/agent/logo.webp" width={30} height={30} alt="" /></i>FLOWIQ <small>Client access</small></div>
         <div className="lg-copy">
-          <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
-          <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
+          {intro ? <>
+            <span className="lg-eyebrow">{pname}</span>
+            <h1>{intro.h} <em>{intro.em}</em></h1>
+            <p>{intro.p}</p>
+          </> : <>
+            <h1>Find the leaks in your books <em>before your auditor does.</em></h1>
+            <p>FlowIQ checks your Tally books, shows exactly where money is at risk, and lets you approve each fix in a single click.</p>
+          </>}
         </div>
         <div className="lg-facts">
-          <ul className="lg-stats">
+          {(!intro || intro.stats) && <ul className="lg-stats">
             <li><b>{READY_CHECKS}</b><span>Ready-made checks</span></li>
             <li><b>{COMPANIES.length}</b><span>Companies analysed</span></li>
             <li><b>{ISSUES}</b><span>Red flags caught</span></li>
             <li><b title={AT_STAKE}>{AT_STAKE}</b><span>Flagged for review</span></li>
-          </ul>
+          </ul>}
           <ul className="lg-trust">
-            <li><Svg n="check" />Checks across sales, purchases and payments</li>
-            <li><Svg n="check" />Every flagged entry shown with the amount involved</li>
-            <li><Svg n="check" />You approve each fix; nothing changes without you</li>
+            {(intro ? [...intro.points, "Nothing changes or goes out without your approval"] : ["Checks across sales, purchases and payments", "Every flagged entry shown with the amount involved", "You approve each fix; nothing changes without you"]).map((t) => <li key={t}><Svg n="check" />{t}</li>)}
           </ul>
         </div>
       </section>
