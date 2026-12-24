@@ -6,6 +6,7 @@ import { Card } from "../fx/fin/kit";
 import { KINDS, PLAYBOOK, VQ, docTabs, when } from "@/lib/dpdp/texts";
 import { PHASES, QUESTIONS, REPORTS, TOLD, WA_TEMPLATES, advice, controls, ctlStatus, daysLeft, dueIn, dueOn, fmt, isDone, people, plainName, plural, queue, report, risk, shortName, steps, summary, tasks, toCSV, toICS, waiting } from "@/lib/dpdp/model";
 import { Company, Documents, Reset, Site } from "./library";
+import { Findings } from "./findings";
 import { Bar, Due, Facts, Li, Table, Tabs, Tag, Tile, Warn, num, saveText } from "./kit";
 
 
@@ -170,4 +171,4 @@ function Settings({ o, s, open, backup, restore, reset, forget }) {
   </div>;
 }
 
-export const PAGES = { all: All, next: Next, people: People, messages: Messages, docs: Documents, site: Site, company: Company, requests: Requests, breach: Breach, vendors: Vendors, controls: Controls, reports: Reports, settings: Settings };
+export const PAGES = { all: All, next: Next, findings: Findings, people: People, messages: Messages, docs: Documents, site: Site, company: Company, requests: Requests, breach: Breach, vendors: Vendors, controls: Controls, reports: Reports, settings: Settings };

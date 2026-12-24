@@ -7,7 +7,8 @@
    "ledgers": 190,
    "vouchers": 4287,
    "debtors": 31,
-   "creditors": 44
+   "creditors": 44,
+   "users": []
   },
   "A": {
    "customers": true,
@@ -49,259 +50,705 @@
    {
     "n": "Gayatri Nursing Home",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Gupta Builders",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Ideal Interiors",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Krishna Medical Hall",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Om Pharma Agencies",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Om Pharmacy",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Om Sai Painters",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "address"
+     ]
+    }
    },
    {
     "n": "Rakesh Plumbing Contractor",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "address"
+     ]
+    }
    },
    {
     "n": "Rudra Pharma",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sanjivani Distributors",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sharma Electricals (Contractor)",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "address"
+     ]
+    }
    },
    {
     "n": "Shree Hari Chemists",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Shreeji Medical Stores",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sterling Diagnostics",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Wellness Chemists",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Asian Coatings Distributors",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Bhilai Steel Traders",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "BoxKart Packaging",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Dakshin Logistics",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Desert Macrame Studio",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "email",
+      "address"
+     ]
+    }
    },
    {
     "n": "Faridabad Fasteners",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Fastway Transport",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Jai Durga Traders",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Jaipur Blue Art Pottery",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Jaipur Brass Crafts",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Kartik Packaging",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Khurja Pottery Works",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Kolkata Jute Products",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Kumar Enterprises",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Makrana Marble Crafts",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Medilife Pharma C&F (Haryana)",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Mehra & Associates",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Modern Hardware Store",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Mr Hasmukh Desai (Warehouse Rent)",
     "k": "Vendor",
-    "kind": "Individual"
+    "kind": "Individual",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "email",
+      "address"
+     ]
+    }
    },
    {
     "n": "Mrs Kamla Devi (Shop Rent)",
     "k": "Vendor",
-    "kind": "Individual"
+    "kind": "Individual",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "email",
+      "address"
+     ]
+    }
    },
    {
     "n": "National Cement Agency",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Prakash Hardware Wholesale",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Prime Industrial Supplies",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone",
+      "address"
+     ]
+    }
    },
    {
     "n": "Royal Paints Distributor - Noida",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Saharanpur Wood Crafts",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sanganer Block Prints",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sharma Electroplating Works",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Shree Ganesh Lubricants",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Supreme Pipes Distributors",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Swift Pharma Logistics",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Vishwas Sanitary Ware",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    }
   ],
   "procs": [
    {
     "n": "Bharat General Insurance Co",
     "role": "Insurer",
-    "data": "Employee and asset details for policies"
+    "data": "Employee and asset details for policies",
+    "bills": {
+     "n": 2,
+     "from": "2026-04-06",
+     "to": "2026-04-18"
+    }
    },
    {
     "n": "Dakshin Logistics",
     "role": "Transport / courier",
-    "data": "Customer names, phones, delivery addresses"
+    "data": "Customer names, phones, delivery addresses",
+    "bills": {
+     "n": 14,
+     "from": "2026-04-28",
+     "to": "2026-11-17"
+    }
    },
    {
     "n": "Fastway Transport",
     "role": "Transport / courier",
-    "data": "Customer names, phones, delivery addresses"
+    "data": "Customer names, phones, delivery addresses",
+    "bills": {
+     "n": 14,
+     "from": "2026-04-30",
+     "to": "2026-11-10"
+    }
    },
    {
     "n": "Mehra & Associates",
     "role": "CA / legal adviser",
-    "data": "Books, party data, employee data for audit and filings"
+    "data": "Books, party data, employee data for audit and filings",
+    "bills": {
+     "n": 15,
+     "from": "2026-04-10",
+     "to": "2026-11-10"
+    }
    },
    {
     "n": "Swift Pharma Logistics",
     "role": "Transport / courier",
-    "data": "Customer names, phones, delivery addresses"
+    "data": "Customer names, phones, delivery addresses",
+    "bills": {
+     "n": 14,
+     "from": "2026-04-30",
+     "to": "2026-11-17"
+    }
    },
    {
     "n": "Vendor behind 'Housekeeping & Canteen'",
@@ -401,7 +848,8 @@
    "ledgers": 45,
    "vouchers": 5123,
    "debtors": 1,
-   "creditors": 6
+   "creditors": 6,
+   "users": []
   },
   "A": {
    "customers": true,
@@ -443,17 +891,41 @@
    {
     "n": "Moradabad Art Metal & Decor",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Noida Polymers & Homeware",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sunrise Estates (Warehouse Landlord)",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "address",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    }
   ],
   "procs": [
@@ -498,7 +970,8 @@
    "ledgers": 106,
    "vouchers": 1905,
    "debtors": 11,
-   "creditors": 26
+   "creditors": 26,
+   "users": []
   },
   "A": {
    "customers": true,
@@ -548,174 +1021,446 @@
    {
     "n": "Doaba Agri Traders",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Ganga Water Solutions",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Kisan Seva Kendra",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone"
+     ]
+    }
    },
    {
     "n": "Malwa Pumps & Spares",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Narmada Agro Equipments",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Prabhat Pump House",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Rathi Engineering Works",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Shree Krishna Hydraulics",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Vindhya Agro Services",
     "k": "Customer",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN"
+     ]
+    }
    },
    {
     "n": "Adv. Sanjay Malik",
     "k": "Vendor",
-    "kind": "Individual"
+    "kind": "Individual",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN"
+     ]
+    }
    },
    {
     "n": "Annapurna Caterers",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Apex Machine Tools",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Asian Industrial Paints",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Bharat Steel Rods",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Bright Software Solutions",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Delta Electricals",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Faridabad Fasteners & Hardware",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Gupta Wire House",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Highway Toyota Motors",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Hindustan Copper Winding Wires",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Kartikeya Packaging",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Mehta & Associates",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Mr Rajesh Khurana (Factory Rent)",
     "k": "Vendor",
-    "kind": "Individual"
+    "kind": "Individual",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN"
+     ]
+    }
    },
    {
     "n": "Prime Industrial Supplies",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "",
+     "held": [
+      "phone"
+     ]
+    }
    },
    {
     "n": "Rathi Machining Works",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Seal-Tech Engineers",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Sentinel Security Services",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "company",
+     "held": [
+      "phone",
+      "email",
+      "PAN",
+      "GSTIN"
+     ]
+    }
    },
    {
     "n": "Shree Balaji Roadways",
     "k": "Vendor",
-    "kind": "Proprietorship (individual)"
+    "kind": "Proprietorship (individual)",
+    "tb": {
+     "id": "person",
+     "held": [
+      "phone",
+      "email",
+      "PAN"
+     ]
+    }
    }
   ],
   "procs": [
    {
     "n": "Adv. Sanjay Malik",
     "role": "CA / legal adviser",
-    "data": "Books, party data, employee data for audit and filings"
+    "data": "Books, party data, employee data for audit and filings",
+    "bills": {
+     "n": 2,
+     "from": "2026-08-21",
+     "to": "2026-08-28"
+    }
    },
    {
     "n": "Bright Software Solutions",
     "role": "Software vendor (AMC)",
-    "data": "Access to Tally / systems holding personal data"
+    "data": "Access to Tally / systems holding personal data",
+    "bills": {
+     "n": 2,
+     "from": "2026-04-02",
+     "to": "2026-04-10"
+    }
    },
    {
     "n": "Mehta & Associates",
     "role": "CA / legal adviser",
-    "data": "Books, party data, employee data for audit and filings"
+    "data": "Books, party data, employee data for audit and filings",
+    "bills": {
+     "n": 4,
+     "from": "2026-06-25",
+     "to": "2026-09-30"
+    }
    },
    {
     "n": "New India Assurance Co",
     "role": "Insurer",
-    "data": "Employee and asset details for policies"
+    "data": "Employee and asset details for policies",
+    "bills": {
+     "n": 2,
+     "from": "2026-07-01",
+     "to": "2026-07-03"
+    }
    },
    {
     "n": "Sentinel Security Services",
     "role": "Security agency",
-    "data": "CCTV footage, visitor and resident logs"
+    "data": "CCTV footage, visitor and resident logs",
+    "bills": {
+     "n": 18,
+     "from": "2026-04-06",
+     "to": "2026-11-18"
+    }
    },
    {
     "n": "Shree Balaji Roadways",
     "role": "Transport / courier",
-    "data": "Customer names, phones, delivery addresses"
+    "data": "Customer names, phones, delivery addresses",
+    "bills": {
+     "n": 62,
+     "from": "2026-04-09",
+     "to": "2026-11-23"
+    }
    }
   ],
   "risks": [

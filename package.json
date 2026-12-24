@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "test": "node --test tests/fin.test.mjs tests/frame.test.mjs tests/cfo.test.mjs tests/dpdp.test.mjs tests/mailchimp.test.mjs tests/cpa.test.mjs tests/checks.test.mjs tests/routes.test.mjs tests/dpdp-site.test.mjs"
+    "dev": "node init && next dev",
+    "build": "node init && next build",
+    "start": "node init && next start",
+    "test": "node --test tests/fin.test.mjs tests/frame.test.mjs tests/cfo.test.mjs tests/dpdp.test.mjs tests/dpdp-findings.test.mjs tests/mailchimp.test.mjs tests/cpa.test.mjs tests/checks.test.mjs tests/routes.test.mjs tests/dpdp-site.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",

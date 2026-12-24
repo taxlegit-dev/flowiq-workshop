@@ -117,3 +117,4 @@ label.dp-li{cursor:pointer}.dp-li input{width:20px;height:20px;flex:none;accent-
   .dp{display:block!important;background:#fff!important}.dp .fx-rail,.dp .fx-top,.dp .dp-noprint,.dp .fx-legal,.dp .fx-toast,.dp .fx-scrim,.dp .fx-drawer{display:none!important}.dp .fx-wrap{max-width:none;padding:0;display:block}
   .dp .dp-print{border:0;box-shadow:none;padding:0;overflow:visible}.dp .dp-tw{overflow:visible}.dp table,.dp table.wide{min-width:0;font-size:10px}.dp tr{break-inside:avoid}
 }
+.dp-ul{margin:0;padding-left:20px;display:grid;gap:4px}.dp-box{display:grid;gap:10px;padding:14px;border:1px solid var(--line,#E3E7EF);border-radius:10px}.dp-fdnote{margin:4px 0 12px}
