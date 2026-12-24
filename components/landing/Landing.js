@@ -172,7 +172,7 @@ export default function Landing({ data }) {
             <Link href="/login" className="ag-nav-in" onClick={close}>Log in</Link>
           </nav>
           <Link href="/login" className="ag-login">Log in</Link>
-          <a href="#products" className="ag-btn sm">Explore Products<Arrow/></a>
+          <Link href="/products" className="ag-btn sm">Explore Products<Arrow/></Link>
           <button className="ag-burger" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}><span /><span /></button>
         </div>
       </header>
